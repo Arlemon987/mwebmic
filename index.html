@@ -639,24 +639,47 @@
               Local MP3 Player
             </h2>
             <input id="mp3FileInput" type="file" accept=".mp3,audio/mpeg,audio/*" class="hidden" />
-            <button id="mp3LoadBtn" type="button"
-              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-200 transition-all active:scale-95">
-              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0L8 8m4-4l4 4" />
-              </svg>
-              <span>Load MP3</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button id="mp3ClearBtn" type="button" title="Remove saved MP3 from browser"
+                class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-300 transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>Clear</span>
+              </button>
+              <button id="mp3LoadBtn" type="button"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-200 transition-all active:scale-95">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0L8 8m4-4l4 4" />
+                </svg>
+                <span>Load MP3</span>
+              </button>
+            </div>
           </div>
 
           <!-- Loaded Track Name -->
           <div class="mb-3.5 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2">
-            <span id="mp3FileName" class="text-xs text-slate-400 truncate">No MP3 file loaded</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="mp3FileName" class="text-xs text-slate-400 truncate">No MP3 file loaded</span>
+              <span id="mp3SavedBadge" class="hidden shrink-0 px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/35 text-[10px] font-semibold text-cyan-300">Saved</span>
+              <span id="mp3MicPauseBadge" class="hidden shrink-0 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[10px] font-bold text-amber-300">Paused for Mic</span>
+            </div>
             <label class="flex items-center gap-1.5 shrink-0 cursor-pointer">
               <span class="text-[11px] text-slate-400">Loop</span>
               <input id="mp3LoopToggle" type="checkbox" class="sr-only peer" />
               <div class="w-8 h-4 bg-slate-800 rounded-full peer peer-checked:bg-cyan-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
             </label>
           </div>
+
+          <!-- Auto-Pause on Mic Voice Toggle -->
+          <label class="flex items-center justify-between gap-2 mb-3.5 px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800/80 cursor-pointer">
+            <div>
+              <span class="text-xs font-medium text-slate-200">Auto-Pause on Close Voice</span>
+              <p class="text-[11px] text-slate-500">Pauses MP3 while speaking and resumes from the same spot</p>
+            </div>
+            <input id="mp3AutoPauseToggle" type="checkbox" checked class="sr-only peer" />
+            <div class="w-9 h-5 shrink-0 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
 
           <!-- Playback Controls -->
           <div class="grid grid-cols-2 gap-2.5 mb-3.5">
@@ -1007,7 +1030,11 @@ self.addEventListener('fetch', (e) =&gt; {
       mp3Audio: document.getElementById('mp3Audio'),
       mp3FileInput: document.getElementById('mp3FileInput'),
       mp3LoadBtn: document.getElementById('mp3LoadBtn'),
+      mp3ClearBtn: document.getElementById('mp3ClearBtn'),
       mp3FileName: document.getElementById('mp3FileName'),
+      mp3SavedBadge: document.getElementById('mp3SavedBadge'),
+      mp3MicPauseBadge: document.getElementById('mp3MicPauseBadge'),
+      mp3AutoPauseToggle: document.getElementById('mp3AutoPauseToggle'),
       mp3PlayPauseBtn: document.getElementById('mp3PlayPauseBtn'),
       mp3PlayIcon: document.getElementById('mp3PlayIcon'),
       mp3PauseIcon: document.getElementById('mp3PauseIcon'),
@@ -1124,6 +1151,7 @@ self.addEventListener('fetch', (e) =&gt; {
         els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
         els.gateStatusText.className = 'text-xs font-bold tracking-wide text-slate-400';
         els.gateStatusText.textContent = 'GATE BYPASSED — ALWAYS OPEN';
+        syncMp3VoiceAutoPause();
         return;
       }
 
@@ -1138,6 +1166,7 @@ self.addEventListener('fetch', (e) =&gt; {
         els.gateStatusText.className = 'text-xs font-bold tracking-wide text-amber-300';
         els.gateStatusText.textContent = 'STANDBY — MUTED (NOISE BLOCKED)';
       }
+      syncMp3VoiceAutoPause();
     }
 
     // =========================================================================
@@ -1445,6 +1474,7 @@ self.addEventListener('fetch', (e) =&gt; {
       const effectivelyMuted = state.isMuted || (state.isPttMode && !state.isPttActive);
       const targetGain = effectivelyMuted ? 0 : state.gainPercent / 100;
       gainNode.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.015);
+      syncMp3VoiceAutoPause();
     }
 
     async function startLive() {
@@ -2298,10 +2328,93 @@ self.addEventListener('fetch', (e) =&gt; {
     window.addEventListener('resize', resizeCanvas);
 
     // =========================================================================
-    // 10B. LOCAL MP3 PLAYER LOGIC
+    // 10B. LOCAL MP3 PLAYER LOGIC (WITH INDEXEDDB PERSISTENCE & VOICE AUTO-PAUSE)
     // =========================================================================
     let mp3ObjectUrl = null;
     let isSeekingMp3 = false;
+    let mp3AutoPausedByMic = false;
+    let mp3LastSavedTime = 0;
+
+    const MP3_DB_NAME = 'LiveMicStudioDB';
+    const MP3_DB_VERSION = 1;
+    const MP3_STORE_NAME = 'mp3Files';
+    const MP3_RECORD_KEY = 'savedMp3';
+    const MP3_PREFS_KEY = 'livemic_mp3_prefs_v1';
+
+    function openMp3DB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB not supported'));
+          return;
+        }
+        const req = indexedDB.open(MP3_DB_NAME, MP3_DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(MP3_STORE_NAME)) {
+            db.createObjectStore(MP3_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMp3ToDB(file) {
+      const db = await openMp3DB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(MP3_STORE_NAME, 'readwrite');
+        tx.objectStore(MP3_STORE_NAME).put(
+          { name: file.name, blob: file, type: file.type || 'audio/mpeg', savedAt: Date.now() },
+          MP3_RECORD_KEY
+        );
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    }
+
+    async function loadMp3FromDB() {
+      const db = await openMp3DB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(MP3_STORE_NAME, 'readonly');
+        const req = tx.objectStore(MP3_STORE_NAME).get(MP3_RECORD_KEY);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); reject(req.error); };
+      });
+    }
+
+    async function deleteMp3FromDB() {
+      const db = await openMp3DB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(MP3_STORE_NAME, 'readwrite');
+        tx.objectStore(MP3_STORE_NAME).delete(MP3_RECORD_KEY);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    }
+
+    function saveMp3Prefs(extra = {}) {
+      try {
+        const prefs = {
+          volume: Number(els.mp3VolumeSlider.value),
+          loop: els.mp3LoopToggle.checked,
+          autoPause: els.mp3AutoPauseToggle.checked,
+          currentTime: isFinite(els.mp3Audio.currentTime) ? els.mp3Audio.currentTime : 0,
+          ...extra,
+        };
+        localStorage.setItem(MP3_PREFS_KEY, JSON.stringify(prefs));
+      } catch (err) {
+        console.warn('Could not save MP3 preferences:', err);
+      }
+    }
+
+    function readMp3Prefs() {
+      try {
+        const raw = localStorage.getItem(MP3_PREFS_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
 
     function formatTrackTime(seconds) {
       if (!isFinite(seconds) || seconds < 0) return '0:00';
@@ -2316,34 +2429,174 @@ self.addEventListener('fetch', (e) =&gt; {
       els.mp3PlayPauseLabel.textContent = isPlaying ? 'Pause' : 'Play';
     }
 
-    els.mp3LoadBtn.addEventListener('click', () => {
-      els.mp3FileInput.click();
-    });
-
-    els.mp3FileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+    function loadMp3BlobIntoPlayer(blob, fileName, resumeTime = 0, isSaved = false) {
+      mp3AutoPausedByMic = false;
+      els.mp3MicPauseBadge.classList.add('hidden');
 
       if (mp3ObjectUrl) {
         URL.revokeObjectURL(mp3ObjectUrl);
       }
-      mp3ObjectUrl = URL.createObjectURL(file);
+      mp3ObjectUrl = URL.createObjectURL(blob);
       els.mp3Audio.src = mp3ObjectUrl;
       els.mp3Audio.load();
 
-      els.mp3FileName.textContent = file.name;
+      if (resumeTime > 0) {
+        const applyResumeTime = () => {
+          if (isFinite(els.mp3Audio.duration) && resumeTime < els.mp3Audio.duration) {
+            els.mp3Audio.currentTime = resumeTime;
+            const pct = (resumeTime / els.mp3Audio.duration) * 100;
+            els.mp3SeekSlider.value = pct;
+            els.mp3CurrentTime.textContent = formatTrackTime(resumeTime);
+          }
+          els.mp3Audio.removeEventListener('loadedmetadata', applyResumeTime);
+        };
+        els.mp3Audio.addEventListener('loadedmetadata', applyResumeTime);
+      }
+
+      els.mp3FileName.textContent = fileName;
       els.mp3FileName.classList.remove('text-slate-400');
       els.mp3FileName.classList.add('text-emerald-300', 'font-medium');
+      els.mp3SavedBadge.classList.toggle('hidden', !isSaved);
+      els.mp3ClearBtn.classList.remove('hidden');
+      els.mp3ClearBtn.classList.add('flex');
       els.mp3PlayPauseBtn.disabled = false;
       els.mp3StopBtn.disabled = false;
       els.mp3SeekSlider.disabled = false;
+      if (resumeTime <= 0) {
+        els.mp3SeekSlider.value = 0;
+        els.mp3CurrentTime.textContent = '0:00';
+      }
+      updateMp3PlayButtonUI(false);
+    }
+
+    function resetMp3PlayerUI() {
+      mp3AutoPausedByMic = false;
+      els.mp3MicPauseBadge.classList.add('hidden');
+      els.mp3SavedBadge.classList.add('hidden');
+      els.mp3ClearBtn.classList.add('hidden');
+      els.mp3ClearBtn.classList.remove('flex');
+      els.mp3Audio.pause();
+      els.mp3Audio.removeAttribute('src');
+      els.mp3Audio.load();
+      if (mp3ObjectUrl) {
+        URL.revokeObjectURL(mp3ObjectUrl);
+        mp3ObjectUrl = null;
+      }
+      els.mp3FileInput.value = '';
+      els.mp3FileName.textContent = 'No MP3 file loaded';
+      els.mp3FileName.classList.add('text-slate-400');
+      els.mp3FileName.classList.remove('text-emerald-300', 'font-medium');
+      els.mp3PlayPauseBtn.disabled = true;
+      els.mp3StopBtn.disabled = true;
+      els.mp3SeekSlider.disabled = true;
       els.mp3SeekSlider.value = 0;
       els.mp3CurrentTime.textContent = '0:00';
+      els.mp3Duration.textContent = '0:00';
       updateMp3PlayButtonUI(false);
+    }
+
+    async function restoreMp3FromStorage() {
+      const prefs = readMp3Prefs();
+      if (prefs) {
+        if (typeof prefs.volume === 'number') {
+          els.mp3VolumeSlider.value = prefs.volume;
+          els.mp3Audio.volume = prefs.volume / 100;
+          els.mp3VolumeReadout.textContent = `${prefs.volume}%`;
+        }
+        if (typeof prefs.loop === 'boolean') {
+          els.mp3LoopToggle.checked = prefs.loop;
+          els.mp3Audio.loop = prefs.loop;
+        }
+        if (typeof prefs.autoPause === 'boolean') {
+          els.mp3AutoPauseToggle.checked = prefs.autoPause;
+        }
+      }
+
+      try {
+        const record = await loadMp3FromDB();
+        if (record && record.blob) {
+          const resumeTime = prefs && typeof prefs.currentTime === 'number' ? prefs.currentTime : 0;
+          loadMp3BlobIntoPlayer(record.blob, record.name || 'Saved MP3', resumeTime, true);
+        }
+      } catch (err) {
+        console.warn('Could not restore saved MP3 from browser storage:', err);
+      }
+    }
+
+    function syncMp3VoiceAutoPause() {
+      if (!els.mp3Audio || !els.mp3Audio.src) return;
+
+      const autoPauseEnabled = els.mp3AutoPauseToggle && els.mp3AutoPauseToggle.checked;
+      const effectivelyMuted = state.isMuted || (state.isPttMode && !state.isPttActive);
+      const isVoiceActive = state.isLive && !effectivelyMuted && (!state.gateEnabled || state.gateIsOpen);
+
+      if (autoPauseEnabled && isVoiceActive) {
+        if (!els.mp3Audio.paused && !els.mp3Audio.ended) {
+          mp3AutoPausedByMic = true;
+          els.mp3Audio.pause();
+          saveMp3Prefs();
+          updateMp3PlayButtonUI(false);
+          els.mp3MicPauseBadge.classList.remove('hidden');
+        }
+      } else if (mp3AutoPausedByMic) {
+        mp3AutoPausedByMic = false;
+        els.mp3MicPauseBadge.classList.add('hidden');
+        if (els.mp3Audio.paused && !els.mp3Audio.ended) {
+          const sinkId = els.speakerSelect.value;
+          const resumePlayback = () =>
+            els.mp3Audio.play()
+              .then(() => updateMp3PlayButtonUI(true))
+              .catch((err) => console.warn('Auto-resume MP3 skipped:', err));
+
+          if (sinkId && typeof els.mp3Audio.setSinkId === 'function') {
+            els.mp3Audio.setSinkId(sinkId).catch(() => {}).finally(resumePlayback);
+          } else {
+            resumePlayback();
+          }
+        }
+      }
+    }
+
+    els.mp3AutoPauseToggle.addEventListener('change', () => {
+      saveMp3Prefs();
+      syncMp3VoiceAutoPause();
+    });
+
+    els.mp3LoadBtn.addEventListener('click', () => {
+      els.mp3FileInput.click();
+    });
+
+    els.mp3ClearBtn.addEventListener('click', async () => {
+      resetMp3PlayerUI();
+      try {
+        await deleteMp3FromDB();
+        saveMp3Prefs({ currentTime: 0 });
+      } catch (err) {
+        console.warn('Failed to clear saved MP3:', err);
+      }
+    });
+
+    els.mp3FileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      loadMp3BlobIntoPlayer(file, file.name, 0, false);
+
+      try {
+        await saveMp3ToDB(file);
+        saveMp3Prefs({ currentTime: 0 });
+        els.mp3SavedBadge.classList.remove('hidden');
+      } catch (err) {
+        console.warn('Could not save MP3 locally in browser:', err);
+        showAlert('MP3 loaded, but your browser blocked saving it locally across refreshes (e.g. Private/Incognito mode or full storage).', 'warning');
+      }
     });
 
     els.mp3PlayPauseBtn.addEventListener('click', async () => {
       if (!els.mp3Audio.src) return;
+      mp3AutoPausedByMic = false;
+      els.mp3MicPauseBadge.classList.add('hidden');
+
       if (els.mp3Audio.paused) {
         try {
           const sinkId = els.speakerSelect.value;
@@ -2352,32 +2605,39 @@ self.addEventListener('fetch', (e) =&gt; {
           }
           await els.mp3Audio.play();
           updateMp3PlayButtonUI(true);
+          syncMp3VoiceAutoPause();
         } catch (err) {
           console.error('MP3 playback failed:', err);
           showAlert('Could not play this audio file. Please try another MP3 file.', 'warning');
         }
       } else {
         els.mp3Audio.pause();
+        saveMp3Prefs();
         updateMp3PlayButtonUI(false);
       }
     });
 
     els.mp3StopBtn.addEventListener('click', () => {
+      mp3AutoPausedByMic = false;
+      els.mp3MicPauseBadge.classList.add('hidden');
       els.mp3Audio.pause();
       els.mp3Audio.currentTime = 0;
       els.mp3SeekSlider.value = 0;
       els.mp3CurrentTime.textContent = '0:00';
+      saveMp3Prefs({ currentTime: 0 });
       updateMp3PlayButtonUI(false);
     });
 
     els.mp3LoopToggle.addEventListener('change', () => {
       els.mp3Audio.loop = els.mp3LoopToggle.checked;
+      saveMp3Prefs();
     });
 
     els.mp3VolumeSlider.addEventListener('input', (e) => {
       const vol = Number(e.target.value);
       els.mp3Audio.volume = vol / 100;
       els.mp3VolumeReadout.textContent = `${vol}%`;
+      saveMp3Prefs();
     });
 
     els.mp3Audio.addEventListener('loadedmetadata', () => {
@@ -2389,10 +2649,18 @@ self.addEventListener('fetch', (e) =&gt; {
       const pct = (els.mp3Audio.currentTime / els.mp3Audio.duration) * 100;
       els.mp3SeekSlider.value = pct;
       els.mp3CurrentTime.textContent = formatTrackTime(els.mp3Audio.currentTime);
+      const now = Date.now();
+      if (now - mp3LastSavedTime > 1500) {
+        mp3LastSavedTime = now;
+        saveMp3Prefs();
+      }
     });
 
     els.mp3Audio.addEventListener('ended', () => {
       if (!els.mp3Audio.loop) {
+        mp3AutoPausedByMic = false;
+        els.mp3MicPauseBadge.classList.add('hidden');
+        saveMp3Prefs({ currentTime: 0 });
         updateMp3PlayButtonUI(false);
       }
     });
@@ -2408,8 +2676,15 @@ self.addEventListener('fetch', (e) =&gt; {
     els.mp3SeekSlider.addEventListener('change', () => {
       if (isFinite(els.mp3Audio.duration) && els.mp3Audio.duration > 0) {
         els.mp3Audio.currentTime = (Number(els.mp3SeekSlider.value) / 100) * els.mp3Audio.duration;
+        saveMp3Prefs();
       }
       isSeekingMp3 = false;
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (els.mp3Audio && els.mp3Audio.src) {
+        saveMp3Prefs();
+      }
     });
 
     // =========================================================================
@@ -2425,6 +2700,7 @@ self.addEventListener('fetch', (e) =&gt; {
       updateThresholdMarkerUI();
       updateGateStatusUI();
       updateStatusUI();
+      restoreMp3FromStorage();
     });
   </script>
 </body>
