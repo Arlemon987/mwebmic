@@ -381,6 +381,23 @@
           </div>
 
           <div class="space-y-3.5">
+            <!-- Android Bluetooth Media Mode Toggle -->
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3">
+              <label class="flex items-center justify-between gap-3 cursor-pointer group">
+                <div>
+                  <span class="text-xs font-semibold text-emerald-200 flex items-center gap-1.5 flex-wrap">
+                    Android Bluetooth Media Mode
+                    <span id="androidDetectedBadge" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 font-bold">Auto-ON</span>
+                  </span>
+                  <p class="text-[11px] text-emerald-100/75 mt-0.5 leading-snug">
+                    Prevents Android Call Mode so audio routes to A2DP Bluetooth speakers instead of the phone speaker.
+                  </p>
+                </div>
+                <input id="androidBtModeToggle" type="checkbox" class="sr-only peer" />
+                <div class="w-10 h-5 shrink-0 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+
             <!-- Microphone Input Select -->
             <div>
               <label for="micSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Microphone Input</label>
@@ -390,16 +407,38 @@
               </select>
             </div>
 
-            <!-- Speaker / Bluetooth Output Select -->
+            <!-- Speaker / Bluetooth Output Select + Test Speaker Button -->
             <div>
               <label for="speakerSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Speaker / Bluetooth Output</label>
-              <select id="speakerSelect"
-                class="w-full rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/50 transition-colors">
-                <option value="">System Default Output</option>
-              </select>
+              <div class="flex gap-2">
+                <select id="speakerSelect"
+                  class="flex-1 min-w-0 rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/50 transition-colors">
+                  <option value="">System Default Output</option>
+                </select>
+                <button id="testSpeakerBtn" type="button"
+                  class="shrink-0 px-3 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-semibold text-cyan-200 flex items-center gap-1.5 transition-all active:scale-95">
+                  <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                  </svg>
+                  <span>Test Speaker</span>
+                </button>
+              </div>
               <p id="sinkSupportNote" class="hidden mt-1.5 text-[11px] text-amber-300/90 leading-relaxed">
                 Your browser manages audio output at the OS level. Audio will automatically route to your active Bluetooth speaker or default system output.
               </p>
+              <p id="androidDefaultNote" class="hidden mt-1.5 text-[11px] text-cyan-300/90 bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-2 leading-relaxed">
+                Android Chrome hides Bluetooth device names and displays <strong>Default</strong>. As long as <strong>Android Bluetooth Media Mode</strong> is ON, audio automatically routes to your connected Bluetooth speaker.
+              </p>
+            </div>
+
+            <!-- Output Engine Selector -->
+            <div>
+              <label for="outputEngineSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Output Engine</label>
+              <select id="outputEngineSelect"
+                class="w-full rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/50 transition-colors">
+                <option value="webAudio">Direct WebAudio (Recommended for Android BT)</option>
+                <option value="audioElement">HTML5 Audio Element (Supports setSinkId)</option>
+              </select>
             </div>
 
             <!-- Compact Bluetooth Setup Tip -->
@@ -408,9 +447,25 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <p class="text-xs text-cyan-100/85 leading-relaxed">
-                <strong class="text-cyan-300">Bluetooth Tip:</strong> Pair your Bluetooth speaker in your device's OS Bluetooth settings first, then tap <strong>Refresh</strong> to route audio to it.
+                <strong class="text-cyan-300">Bluetooth Tip:</strong> Pair your Bluetooth speaker in your device's OS Bluetooth settings first, then tap <strong>Test Speaker</strong> to verify routing.
               </p>
             </div>
+
+            <!-- Collapsible Android Bluetooth Troubleshooting -->
+            <details class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 group">
+              <summary class="cursor-pointer text-xs font-semibold text-amber-300/90 hover:text-amber-200 flex items-center justify-between list-none">
+                <span>Android Bluetooth Troubleshooting</span>
+                <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+              <ul class="mt-2.5 space-y-1.5 text-[11px] text-slate-300 leading-relaxed list-disc pl-4">
+                <li><strong>Keep Android BT Media Mode ON:</strong> Prevents Chrome from switching Android into Phone Call Mode (which forces sound to the phone speaker).</li>
+                <li><strong>Check Speaker Bluetooth Profile:</strong> In Android Settings → Bluetooth → tap the gear icon next to your speaker → ensure <strong>Media audio</strong> is ON (and try turning <strong>Phone calls</strong> OFF if your speaker has a built-in mic).</li>
+                <li><strong>Check Media Output Tile:</strong> Swipe down your Android quick-settings shade and tap <strong>Media output</strong> to confirm your Bluetooth speaker is selected.</li>
+                <li><strong>Try Switching Output Engine:</strong> If Samsung/Xiaomi/Pixel routes differently, switch between <em>Direct WebAudio</em> and <em>HTML5 Audio Element</em> above and tap <strong>Test Speaker</strong>.</li>
+              </ul>
+            </details>
           </div>
         </div>
 
@@ -434,6 +489,15 @@
 
           <!-- Feedback Prevention Toggles -->
           <div class="space-y-2.5 pt-3 border-t border-slate-800/80">
+            <!-- Android BT Media Mode Lock Banner -->
+            <div id="androidBtLockBadge" class="hidden rounded-lg bg-amber-500/15 border border-amber-500/30 px-2.5 py-1.5 text-[11px] font-medium text-amber-200 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Locked OFF by Android BT Media Mode (using built-in Gate & Limiter)</span>
+            </div>
+
+            <div id="browserProcessingGroup" class="space-y-2.5 transition-opacity">
             <!-- Echo Cancellation -->
             <label class="flex items-center justify-between cursor-pointer group">
               <div>
@@ -464,6 +528,7 @@
               <input id="agcToggle" type="checkbox" class="sr-only peer" />
               <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
             </label>
+            </div>
 
             <!-- Screen Wake Lock Toggle -->
             <label class="flex items-center justify-between cursor-pointer group pt-2 border-t border-slate-800/60">
@@ -670,6 +735,8 @@ self.addEventListener('fetch', (e) =&gt; {
     // =========================================================================
     // 1. STATE & AUDIO NODES
     // =========================================================================
+    const isAndroidDevice = /Android/i.test(navigator.userAgent || '');
+
     const state = {
       isLive: false,
       isMuted: false,
@@ -679,6 +746,10 @@ self.addEventListener('fetch', (e) =&gt; {
       gainPercent: 100,
       eq: { bass: 0, mid: 0, treble: 0 },
       sinkIdSupported: false,
+      // Android Bluetooth Media Mode & Output Engine
+      isAndroid: isAndroidDevice,
+      androidBtMediaMode: isAndroidDevice,
+      outputEngine: isAndroidDevice ? 'webAudio' : 'audioElement',
       // Close-Mic Proximity Gate & Voice Isolation state
       gateEnabled: true,
       gateThresholdDb: -28,
@@ -688,49 +759,15 @@ self.addEventListener('fetch', (e) =&gt; {
       voiceIsoEnabled: true,
       isCalibrating: false,
     };
-
-    let audioCtx = null;
-    let micStream = null;
-    let sourceNode = null;
-    let preGateAnalyser = null;
-    let highPassFilter = null;
-    let lowPassFilter = null;
-    let bassFilter = null;
-    let midFilter = null;
-    let trebleFilter = null;
-    let gateGainNode = null;
-    let gainNode = null;
-    let limiterNode = null;
-    let analyserNode = null;
-    let destNode = null;
-    let animFrameId = null;
-    let wakeLockSentinel = null;
-    let deferredInstallPrompt = null;
-
-    // =========================================================================
-    // 2. DOM REFERENCES
-    // =========================================================================
-    const els = {
-      powerBtn: document.getElementById('powerBtn'),
-      powerBtnLabel: document.getElementById('powerBtnLabel'),
-      powerIcon: document.getElementById('powerIcon'),
-      powerPulseRing: document.getElementById('powerPulseRing'),
-      statusBadge: document.getElementById('statusBadge'),
-      statusDot: document.getElementById('statusDot'),
-      statusText: document.getElementById('statusText'),
-
-      muteBtn: document.getElementById('muteBtn'),
-      muteBtnLabel: document.getElementById('muteBtnLabel'),
-      pttModeBtn: document.getElementById('pttModeBtn'),
-      pttModeState: document.getElementById('pttModeState'),
-      pttHoldContainer: document.getElementById('pttHoldContainer'),
-      pttHoldBtn: document.getElementById('pttHoldBtn'),
-      pttHoldDot: document.getElementById('pttHoldDot'),
-      pttHoldLabel: document.getElementById('pttHoldLabel'),
-
+// ... existing code ... -->
       micSelect: document.getElementById('micSelect'),
       speakerSelect: document.getElementById('speakerSelect'),
       sinkSupportNote: document.getElementById('sinkSupportNote'),
+      androidDefaultNote: document.getElementById('androidDefaultNote'),
+      androidBtModeToggle: document.getElementById('androidBtModeToggle'),
+      androidDetectedBadge: document.getElementById('androidDetectedBadge'),
+      testSpeakerBtn: document.getElementById('testSpeakerBtn'),
+      outputEngineSelect: document.getElementById('outputEngineSelect'),
       refreshDevicesBtn: document.getElementById('refreshDevicesBtn'),
       refreshIcon: document.getElementById('refreshIcon'),
 
@@ -740,136 +777,68 @@ self.addEventListener('fetch', (e) =&gt; {
       noiseToggle: document.getElementById('noiseToggle'),
       agcToggle: document.getElementById('agcToggle'),
       agcGateNote: document.getElementById('agcGateNote'),
+      androidBtLockBadge: document.getElementById('androidBtLockBadge'),
+      browserProcessingGroup: document.getElementById('browserProcessingGroup'),
       wakeLockToggle: document.getElementById('wakeLockToggle'),
       wakeLockStatus: document.getElementById('wakeLockStatus'),
-
-      gateToggle: document.getElementById('gateToggle'),
-      gateStatusBadge: document.getElementById('gateStatusBadge'),
-      gateStatusDot: document.getElementById('gateStatusDot'),
-      gateStatusText: document.getElementById('gateStatusText'),
-      gateThresholdSlider: document.getElementById('gateThresholdSlider'),
-      gateThresholdVal: document.getElementById('gateThresholdVal'),
-      gateHoldSlider: document.getElementById('gateHoldSlider'),
-      gateHoldVal: document.getElementById('gateHoldVal'),
-      gatePresetBtns: document.querySelectorAll('.gate-preset-btn'),
-      calibrateBtn: document.getElementById('calibrateBtn'),
-      calibrateBtnLabel: document.getElementById('calibrateBtnLabel'),
-      voiceIsoToggle: document.getElementById('voiceIsoToggle'),
-      vuThresholdReadout: document.getElementById('vuThresholdReadout'),
-      vuThresholdMarker: document.getElementById('vuThresholdMarker'),
-
-      installAppBtn: document.getElementById('installAppBtn'),
-      appModeBadge: document.getElementById('appModeBadge'),
-      installModal: document.getElementById('installModal'),
-      closeInstallModalBtn: document.getElementById('closeInstallModalBtn'),
-      tabIosBtn: document.getElementById('tabIosBtn'),
-      tabAndroidBtn: document.getElementById('tabAndroidBtn'),
-      panelIos: document.getElementById('panelIos'),
-      panelAndroid: document.getElementById('panelAndroid'),
-      modalNativeInstallBtn: document.getElementById('modalNativeInstallBtn'),
-
-      bassSlider: document.getElementById('bassSlider'),
-      midSlider: document.getElementById('midSlider'),
-      trebleSlider: document.getElementById('trebleSlider'),
-      bassVal: document.getElementById('bassVal'),
-      midVal: document.getElementById('midVal'),
-      trebleVal: document.getElementById('trebleVal'),
-      eqPresetBtns: document.querySelectorAll('.eq-preset-btn'),
-
-      canvas: document.getElementById('visualizerCanvas'),
-      vizIdleOverlay: document.getElementById('vizIdleOverlay'),
-      vizBarsBtn: document.getElementById('vizBarsBtn'),
-      vizWaveBtn: document.getElementById('vizWaveBtn'),
-      vuBar: document.getElementById('vuBar'),
-      vuDbReadout: document.getElementById('vuDbReadout'),
-      clipIndicator: document.getElementById('clipIndicator'),
-
-      outputAudio: document.getElementById('outputAudio'),
-      alertBanner: document.getElementById('alertBanner'),
-      alertMessage: document.getElementById('alertMessage'),
-      closeAlertBtn: document.getElementById('closeAlertBtn'),
-    };
-
-    const canvasCtx = els.canvas.getContext('2d');
-
+// ... existing code ... -->
     // =========================================================================
-    // 3. UI HELPERS & NOTIFICATIONS
+    // 4. DEVICE ENUMERATION & OUTPUT ROUTING (setSinkId & Android BT Fix)
     // =========================================================================
-    function showAlert(message, type = 'error') {
-      els.alertMessage.textContent = message;
-      els.alertBanner.classList.remove(
-        'hidden',
-        'bg-rose-500/15', 'border-rose-500/30', 'text-rose-200',
-        'bg-amber-500/15', 'border-amber-500/30', 'text-amber-200',
-        'bg-emerald-500/15', 'border-emerald-500/30', 'text-emerald-200'
-      );
+    function syncAndroidBtModeUI() {
+      els.androidBtModeToggle.checked = state.androidBtMediaMode;
+      els.outputEngineSelect.value = state.outputEngine;
 
-      if (type === 'error') {
-        els.alertBanner.classList.add('bg-rose-500/15', 'border-rose-500/30', 'text-rose-200');
-      } else if (type === 'warning') {
-        els.alertBanner.classList.add('bg-amber-500/15', 'border-amber-500/30', 'text-amber-200');
+      if (state.isAndroid) {
+        els.androidDetectedBadge.classList.remove('hidden');
+      }
+
+      if (state.androidBtMediaMode) {
+        els.echoToggle.checked = false;
+        els.noiseToggle.checked = false;
+        els.agcToggle.checked = false;
+        els.echoToggle.disabled = true;
+        els.noiseToggle.disabled = true;
+        els.agcToggle.disabled = true;
+        els.androidBtLockBadge.classList.remove('hidden');
+        els.browserProcessingGroup.classList.add('opacity-50', 'pointer-events-none');
       } else {
-        els.alertBanner.classList.add('bg-emerald-500/15', 'border-emerald-500/30', 'text-emerald-200');
+        els.echoToggle.disabled = false;
+        els.noiseToggle.disabled = false;
+        els.agcToggle.disabled = false;
+        els.androidBtLockBadge.classList.add('hidden');
+        els.browserProcessingGroup.classList.remove('opacity-50', 'pointer-events-none');
       }
     }
 
-    function hideAlert() {
-      els.alertBanner.classList.add('hidden');
-    }
-
-    els.closeAlertBtn.addEventListener('click', hideAlert);
-
-    function updateStatusUI() {
-      if (!state.isLive) {
-        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600';
-        els.statusText.textContent = 'Standby';
-        els.statusText.className = 'text-slate-400';
-
-        els.powerPulseRing.classList.add('hidden');
-        els.powerBtn.className = 'relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-800/90 border-2 border-slate-700 hover:border-emerald-500/70 flex flex-col items-center justify-center gap-1.5 shadow-2xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-500/30 group';
-        els.powerIcon.className = 'w-10 h-10 text-slate-300 group-hover:text-emerald-400 transition-colors';
-        els.powerBtnLabel.textContent = 'Go Live';
-        els.powerBtnLabel.className = 'text-xs font-bold uppercase tracking-widest text-slate-300 group-hover:text-white';
-
-        els.muteBtn.disabled = true;
-        els.pttHoldBtn.disabled = true;
-        els.vizIdleOverlay.classList.remove('hidden');
-        return;
-      }
-
-      els.vizIdleOverlay.classList.add('hidden');
-      els.muteBtn.disabled = false;
-      els.pttHoldBtn.disabled = false;
-
-      const isTransmitting = !state.isMuted && (!state.isPttMode || state.isPttActive);
-
-      if (isTransmitting) {
-        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        els.statusText.textContent = 'LIVE — Transmitting';
-        els.statusText.className = 'text-emerald-300 font-semibold';
-
-        els.powerPulseRing.classList.remove('hidden', 'bg-rose-500/40');
-        els.powerPulseRing.classList.add('bg-emerald-500/40');
-        els.powerBtn.className = 'relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex flex-col items-center justify-center gap-1.5 shadow-2xl shadow-emerald-500/20 transition-all duration-200 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-500/30';
-        els.powerIcon.className = 'w-10 h-10 text-emerald-300';
-        els.powerBtnLabel.textContent = 'Live';
-        els.powerBtnLabel.className = 'text-xs font-bold uppercase tracking-widest text-emerald-200';
+    function getAudioConstraints() {
+      let constraints;
+      if (state.androidBtMediaMode) {
+        // Disabling both standard & legacy Chromium processing prevents Android Chrome
+        // from entering AudioManager MODE_IN_COMMUNICATION (which blocks A2DP BT speakers).
+        constraints = {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          googEchoCancellation: false,
+          googAutoGainControl: false,
+          googNoiseSuppression: false,
+          googHighpassFilter: false,
+        };
       } else {
-        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-        els.statusText.textContent = state.isMuted ? 'LIVE — Muted' : 'LIVE — PTT Ready';
-        els.statusText.className = 'text-amber-300 font-semibold';
-
-        els.powerPulseRing.classList.add('hidden');
-        els.powerBtn.className = 'relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-rose-500/15 border-2 border-rose-500/60 flex flex-col items-center justify-center gap-1.5 shadow-2xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-4 focus:ring-rose-500/30';
-        els.powerIcon.className = 'w-10 h-10 text-rose-400';
-        els.powerBtnLabel.textContent = state.isMuted ? 'Muted' : 'PTT Idle';
-        els.powerBtnLabel.className = 'text-xs font-bold uppercase tracking-widest text-rose-300';
+        constraints = {
+          echoCancellation: els.echoToggle.checked,
+          noiseSuppression: els.noiseToggle.checked,
+          autoGainControl: els.agcToggle.checked,
+        };
       }
+
+      if (els.micSelect.value) {
+        constraints.deviceId = { exact: els.micSelect.value };
+      }
+      return constraints;
     }
 
-    // =========================================================================
-    // 4. DEVICE ENUMERATION & OUTPUT ROUTING (setSinkId)
-    // =========================================================================
     function checkSinkIdSupport() {
       state.sinkIdSupported = typeof els.outputAudio.setSinkId === 'function';
       if (!state.sinkIdSupported) {
@@ -898,36 +867,67 @@ self.addEventListener('fetch', (e) =&gt; {
         els.micSelect.innerHTML = '';
         els.speakerSelect.innerHTML = '';
 
-        let micCount = 0;
-        let speakerCount = 0;
+        const micDevices = [];
+        const speakerDevices = [];
 
         devices.forEach((device) => {
-          const option = document.createElement('option');
-          option.value = device.deviceId;
-
           if (device.kind === 'audioinput') {
-            micCount++;
-            option.textContent = device.label || `Microphone ${micCount}`;
-            els.micSelect.appendChild(option);
+            micDevices.push(device);
           } else if (device.kind === 'audiooutput') {
-            speakerCount++;
-            option.textContent = device.label || `Speaker / Bluetooth ${speakerCount}`;
-            els.speakerSelect.appendChild(option);
+            speakerDevices.push(device);
           }
         });
 
-        if (micCount === 0) {
-          els.micSelect.innerHTML = '<option value="">Default Microphone</option>';
-        }
-        if (speakerCount === 0) {
-          els.speakerSelect.innerHTML = '<option value="">System Default / Active Bluetooth</option>';
+        micDevices.forEach((device, idx) => {
+          const option = document.createElement('option');
+          option.value = device.deviceId;
+          option.textContent = device.label || `Microphone ${idx + 1}`;
+          els.micSelect.appendChild(option);
+        });
+
+        const onlyDefaultOutput =
+          speakerDevices.length === 0 ||
+          (speakerDevices.length === 1 &&
+            (speakerDevices[0].deviceId === 'default' || speakerDevices[0].deviceId === ''));
+
+        if (onlyDefaultOutput) {
+          const option = document.createElement('option');
+          option.value = speakerDevices[0] ? speakerDevices[0].deviceId : '';
+          option.textContent = state.isAndroid
+            ? 'System Default (Android Media Output)'
+            : 'System Default / Active Bluetooth';
+          els.speakerSelect.appendChild(option);
+          els.androidDefaultNote.classList.toggle('hidden', !state.isAndroid);
+        } else {
+          speakerDevices.forEach((device, idx) => {
+            const option = document.createElement('option');
+            option.value = device.deviceId;
+            option.textContent = device.label || `Speaker / Bluetooth ${idx + 1}`;
+            els.speakerSelect.appendChild(option);
+          });
+          els.androidDefaultNote.classList.add('hidden');
         }
 
-        // Restore previous selections if still connected
-        if ([...els.micSelect.options].some((o) => o.value === prevMic)) {
-          els.micSelect.value = prevMic;
+        if (micDevices.length === 0) {
+          els.micSelect.innerHTML = '<option value="">Default Microphone</option>';
         }
-        if ([...els.speakerSelect.options].some((o) => o.value === prevSpeaker)) {
+
+        // Restore previous mic selection, or on Android auto-prefer internal phone mic
+        // to avoid triggering Bluetooth HFP/SCO call profile.
+        if (prevMic && [...els.micSelect.options].some((o) => o.value === prevMic)) {
+          els.micSelect.value = prevMic;
+        } else if (state.androidBtMediaMode && micDevices.length > 1) {
+          const btRegex = /bluetooth|headset|sco|hands-free|buds|earbuds|airpods/i;
+          const internalRegex = /internal|built-in|phone|speakerphone|default/i;
+          const preferredMic =
+            micDevices.find((d) => internalRegex.test(d.label) && !btRegex.test(d.label)) ||
+            micDevices.find((d) => d.label && !btRegex.test(d.label));
+          if (preferredMic) {
+            els.micSelect.value = preferredMic.deviceId;
+          }
+        }
+
+        if (prevSpeaker && [...els.speakerSelect.options].some((o) => o.value === prevSpeaker)) {
           els.speakerSelect.value = prevSpeaker;
         }
       } catch (err) {
@@ -938,108 +938,107 @@ self.addEventListener('fetch', (e) =&gt; {
     }
 
     async function applyOutputDevice() {
-      if (!state.sinkIdSupported) return;
       const sinkId = els.speakerSelect.value;
       if (!sinkId) return;
 
       try {
-        await els.outputAudio.setSinkId(sinkId);
+        if (state.outputEngine === 'webAudio' && audioCtx && typeof audioCtx.setSinkId === 'function') {
+          await audioCtx.setSinkId(sinkId);
+        } else if (state.sinkIdSupported) {
+          await els.outputAudio.setSinkId(sinkId);
+        }
       } catch (err) {
         console.warn('setSinkId failed:', err);
         showAlert('Could not switch audio output device. Using system default output instead.', 'warning');
       }
     }
 
+    /**
+     * Plays a short, pleasant two-tone chime (523 Hz -> 659 Hz, 0.35s)
+     * through the currently selected Output Engine so users can verify BT routing.
+     */
+    async function playTestChime() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const testCtx = new AudioContextClass();
+        if (testCtx.state === 'suspended') await testCtx.resume();
+
+        const osc = testCtx.createOscillator();
+        const env = testCtx.createGain();
+        const now = testCtx.currentTime;
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);        // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.16); // E5
+
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
+        env.gain.setValueAtTime(0.32, now + 0.28);
+        env.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+        osc.connect(env);
+
+        const sinkId = els.speakerSelect.value;
+        let tempAudioEl = null;
+
+        if (state.outputEngine === 'audioElement') {
+          const testDest = testCtx.createMediaStreamDestination();
+          env.connect(testDest);
+          tempAudioEl = new Audio();
+          tempAudioEl.srcObject = testDest.stream;
+          if (sinkId && typeof tempAudioEl.setSinkId === 'function') {
+            await tempAudioEl.setSinkId(sinkId).catch(() => {});
+          }
+          await tempAudioEl.play().catch(() => {
+            env.connect(testCtx.destination);
+          });
+        } else {
+          if (sinkId && typeof testCtx.setSinkId === 'function') {
+            await testCtx.setSinkId(sinkId).catch(() => {});
+          }
+          env.connect(testCtx.destination);
+        }
+
+        osc.start(now);
+        osc.stop(now + 0.36);
+
+        setTimeout(() => {
+          if (tempAudioEl) {
+            tempAudioEl.pause();
+            tempAudioEl.srcObject = null;
+          }
+          testCtx.close().catch(() => {});
+        }, 500);
+      } catch (err) {
+        console.warn('Test speaker chime failed:', err);
+        showAlert('Could not play test chime. Tap the screen once and try again.', 'warning');
+      }
+    }
+
+    function setMediaSessionActive(active) {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        if (active) {
+          if (typeof MediaMetadata !== 'undefined') {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: 'LiveMic Studio',
+              artist: 'Live Bluetooth Microphone',
+            });
+          }
+          navigator.mediaSession.playbackState = 'playing';
+        } else {
+          navigator.mediaSession.playbackState = 'none';
+        }
+      } catch (err) {
+        console.warn('MediaSession update skipped:', err);
+      }
+    }
+
     // =========================================================================
     // 5. WEB AUDIO API PIPELINE
-    // =========================================================================
-    function updateEffectiveGain() {
-      if (!gainNode || !audioCtx) return;
-      const shouldPassAudio = state.isLive && !state.isMuted && (!state.isPttMode || state.isPttActive);
-      const targetGain = shouldPassAudio ? state.gainPercent / 100 : 0;
-      // Smooth ramp prevents audible clicks/pops
-      gainNode.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.015);
-    }
-
-    function applyEQ() {
-      if (!audioCtx || !bassFilter || !midFilter || !trebleFilter) return;
-      const now = audioCtx.currentTime;
-      bassFilter.gain.setTargetAtTime(state.eq.bass, now, 0.02);
-      midFilter.gain.setTargetAtTime(state.eq.mid, now, 0.02);
-      trebleFilter.gain.setTargetAtTime(state.eq.treble, now, 0.02);
-    }
-
-    function applyVoiceIsolation() {
-      if (!audioCtx || !highPassFilter || !lowPassFilter || !limiterNode) return;
-      const now = audioCtx.currentTime;
-      if (state.voiceIsoEnabled) {
-        // 130 Hz High-Pass cuts crowd rumble, wind & speaker bass feedback
-        highPassFilter.frequency.setTargetAtTime(130, now, 0.02);
-        // 6.5 kHz Low-Pass cuts high-pitched feedback squeals & crowd hiss
-        lowPassFilter.frequency.setTargetAtTime(6500, now, 0.02);
-        // Anti-Feedback Limiter
-        limiterNode.threshold.setTargetAtTime(-6, now, 0.02);
-        limiterNode.knee.setTargetAtTime(6, now, 0.02);
-        limiterNode.ratio.setTargetAtTime(12, now, 0.02);
-        limiterNode.attack.setTargetAtTime(0.003, now, 0.02);
-        limiterNode.release.setTargetAtTime(0.1, now, 0.02);
-      } else {
-        highPassFilter.frequency.setTargetAtTime(10, now, 0.02);
-        lowPassFilter.frequency.setTargetAtTime(22000, now, 0.02);
-        limiterNode.threshold.setTargetAtTime(0, now, 0.02);
-        limiterNode.ratio.setTargetAtTime(1, now, 0.02);
-      }
-    }
-
-    function updateGateStatusUI() {
-      if (!state.gateEnabled) {
-        els.gateStatusBadge.className = 'mb-4 px-3.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-between gap-2 transition-all';
-        els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
-        els.gateStatusText.textContent = 'GATE BYPASSED — ALWAYS OPEN';
-        els.gateStatusText.className = 'text-xs font-bold tracking-wide text-cyan-300';
-        return;
-      }
-
-      if (state.isLive && state.gateIsOpen) {
-        els.gateStatusBadge.className = 'mb-4 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.2)] flex items-center justify-between gap-2 transition-all';
-        els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        els.gateStatusText.textContent = 'VOICE DETECTED — OUTPUT OPEN';
-        els.gateStatusText.className = 'text-xs font-bold tracking-wide text-emerald-300';
-      } else {
-        els.gateStatusBadge.className = 'mb-4 px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2 transition-all';
-        els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-        els.gateStatusText.textContent = 'STANDBY — MUTED (NOISE BLOCKED)';
-        els.gateStatusText.className = 'text-xs font-bold tracking-wide text-amber-300';
-      }
-    }
-
-    function updateThresholdMarkerUI() {
-      els.gateThresholdVal.textContent = `${state.gateThresholdDb} dB`;
-      els.vuThresholdReadout.textContent = `${state.gateThresholdDb} dB`;
-      // Map -60 dB .. 0 dB to 0% .. 100%
-      const pct = Math.max(0, Math.min(100, ((state.gateThresholdDb + 60) / 60) * 100));
-      els.vuThresholdMarker.style.left = `${pct}%`;
-      els.vuThresholdMarker.classList.toggle('hidden', !state.gateEnabled);
-    }
-
-    async function startLiveMic() {
-      hideAlert();
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showAlert('Microphone access is not supported in this browser or requires an HTTPS connection.', 'error');
-        return;
-      }
-
+// ... existing code ... -->
       try {
-        const audioConstraints = {
-          echoCancellation: els.echoToggle.checked,
-          noiseSuppression: els.noiseToggle.checked,
-          autoGainControl: els.agcToggle.checked,
-        };
-
-        if (els.micSelect.value) {
-          audioConstraints.deviceId = { exact: els.micSelect.value };
-        }
+        const audioConstraints = getAudioConstraints();
 
         micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
 
@@ -1051,51 +1050,10 @@ self.addEventListener('fetch', (e) =&gt; {
         if (audioCtx.state === 'suspended') {
           await audioCtx.resume();
         }
-
-        // Build Anti-Crowd & Anti-Feedback DSP Audio Chain:
-        // MediaStreamSource -> Pre-Gate Analyser -> High-Pass (130 Hz) -> Low-Pass (6.5 kHz)
-        // -> 3-Band EQ -> Gate GainNode -> Master GainNode -> Anti-Feedback Limiter
-        // -> Post-Gate Analyser -> MediaStreamAudioDestinationNode
-        sourceNode = audioCtx.createMediaStreamSource(micStream);
-
-        preGateAnalyser = audioCtx.createAnalyser();
-        preGateAnalyser.fftSize = 256;
-        preGateAnalyser.smoothingTimeConstant = 0.45;
-
-        highPassFilter = audioCtx.createBiquadFilter();
-        highPassFilter.type = 'highpass';
-        highPassFilter.Q.value = 0.707;
-
-        lowPassFilter = audioCtx.createBiquadFilter();
-        lowPassFilter.type = 'lowpass';
-        lowPassFilter.Q.value = 0.707;
-
-        bassFilter = audioCtx.createBiquadFilter();
-        bassFilter.type = 'lowshelf';
-        bassFilter.frequency.value = 100;
-
-        midFilter = audioCtx.createBiquadFilter();
-        midFilter.type = 'peaking';
-        midFilter.frequency.value = 1200;
-        midFilter.Q.value = 1.0;
-
-        trebleFilter = audioCtx.createBiquadFilter();
-        trebleFilter.type = 'highshelf';
-        trebleFilter.frequency.value = 4500;
-
-        gateGainNode = audioCtx.createGain();
-        gateGainNode.gain.value = state.gateEnabled ? 0 : 1;
-
-        gainNode = audioCtx.createGain();
-
-        limiterNode = audioCtx.createDynamicsCompressor();
-
+// ... existing code ... -->
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 256;
         analyserNode.smoothingTimeConstant = 0.78;
-
-        // Route to MediaStreamAudioDestinationNode -> <audio> element for setSinkId() support
-        destNode = audioCtx.createMediaStreamDestination();
 
         sourceNode.connect(preGateAnalyser);
         preGateAnalyser.connect(highPassFilter);
@@ -1107,20 +1065,29 @@ self.addEventListener('fetch', (e) =&gt; {
         gateGainNode.connect(gainNode);
         gainNode.connect(limiterNode);
         limiterNode.connect(analyserNode);
-        analyserNode.connect(destNode);
 
-        els.outputAudio.srcObject = destNode.stream;
-        await applyOutputDevice();
-
-        try {
-          await els.outputAudio.play();
-        } catch (playErr) {
-          console.warn('Audio element autoplay fallback, routing to destination:', playErr);
+        if (state.outputEngine === 'webAudio') {
+          // Direct WebAudio routing (ideal for Android A2DP Bluetooth speakers)
           analyserNode.connect(audioCtx.destination);
+          await applyOutputDevice();
+        } else {
+          // HTML5 Audio Element routing via MediaStreamAudioDestinationNode (supports setSinkId)
+          destNode = audioCtx.createMediaStreamDestination();
+          analyserNode.connect(destNode);
+          els.outputAudio.srcObject = destNode.stream;
+          await applyOutputDevice();
+
+          try {
+            await els.outputAudio.play();
+          } catch (playErr) {
+            console.warn('Audio element autoplay fallback, routing to destination:', playErr);
+            analyserNode.connect(audioCtx.destination);
+          }
         }
 
         state.isLive = true;
         state.gateIsOpen = !state.gateEnabled;
+        setMediaSessionActive(true);
         applyVoiceIsolation();
         applyEQ();
         updateEffectiveGain();
@@ -1129,739 +1096,37 @@ self.addEventListener('fetch', (e) =&gt; {
         startVisualizer();
         await requestWakeLock();
       } catch (err) {
-        console.error('Failed to start microphone:', err);
-        stopLiveMic();
-
-        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-          showAlert('Microphone permission was denied. Please allow microphone access in your browser settings and try again.', 'error');
-        } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
-          showAlert('No microphone was found. Please connect a microphone and tap Refresh.', 'error');
-        } else {
-          showAlert(`Could not start microphone: ${err.message || 'Unknown error'}`, 'error');
-        }
-      }
-    }
-
-    function stopLiveMic() {
-      state.isLive = false;
-      state.isPttActive = false;
-
-      if (animFrameId) {
-        cancelAnimationFrame(animFrameId);
-        animFrameId = null;
-      }
-
-      if (micStream) {
-        micStream.getTracks().forEach((track) => track.stop());
-        micStream = null;
-      }
-
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-      }
-
-      els.outputAudio.srcObject = null;
-      sourceNode = preGateAnalyser = highPassFilter = lowPassFilter = bassFilter = midFilter = trebleFilter = gateGainNode = gainNode = limiterNode = analyserNode = destNode = null;
-      state.gateIsOpen = false;
-
-      // Reset VU Meter & Canvas
-      els.vuBar.style.width = '0%';
-      els.vuDbReadout.textContent = '-∞ dB';
-      els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors';
+// ... existing code ... -->
       clearCanvas();
       releaseWakeLock();
+      setMediaSessionActive(false);
       updateGateStatusUI();
       updateStatusUI();
     }
-
-    async function restartIfLive() {
-      if (state.isLive) {
-        stopLiveMic();
-        await startLiveMic();
-      }
-    }
-
-    // =========================================================================
-    // 6. REAL-TIME CANVAS VISUALIZER & VU METER
-    // =========================================================================
-    function resizeCanvas() {
-      const rect = els.canvas.parentElement.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      els.canvas.width = rect.width * dpr;
-      els.canvas.height = rect.height * dpr;
-      canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!state.isLive) clearCanvas();
-    }
-
-    function clearCanvas() {
-      const rect = els.canvas.parentElement.getBoundingClientRect();
-      canvasCtx.clearRect(0, 0, rect.width, rect.height);
-    }
-
-    function startVisualizer() {
-      if (!analyserNode || !preGateAnalyser) return;
-      const bufferLength = analyserNode.frequencyBinCount;
-      const freqData = new Uint8Array(bufferLength);
-      const postTimeData = new Uint8Array(analyserNode.fftSize);
-      const preTimeData = new Uint8Array(preGateAnalyser.fftSize);
-
-      function draw() {
-        if (!state.isLive || !analyserNode || !preGateAnalyser) return;
-        animFrameId = requestAnimationFrame(draw);
-
-        const rect = els.canvas.parentElement.getBoundingClientRect();
-        const width = rect.width;
-        const height = rect.height;
-
-        canvasCtx.clearRect(0, 0, width, height);
-
-        // 1. Measure Pre-Gate Input RMS & Peak (unaffected by gate muting)
-        preGateAnalyser.getByteTimeDomainData(preTimeData);
-        let sumSquares = 0;
-        let peak = 0;
-        for (let i = 0; i < preTimeData.length; i++) {
-          const normalized = (preTimeData[i] - 128) / 128;
-          const absVal = Math.abs(normalized);
-          if (absVal > peak) peak = absVal;
-          sumSquares += normalized * normalized;
-        }
-        const rms = Math.sqrt(sumSquares / preTimeData.length);
-        const db = rms > 0.0001 ? Math.max(-60, Math.round(20 * Math.log10(rms))) : -60;
-        const levelPercent = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
-
-        els.vuBar.style.width = `${levelPercent}%`;
-        els.vuDbReadout.textContent = db <= -60 ? '-∞ dB' : `${db} dB`;
-
-        // 2. Smart Proximity Gate Evaluation (Attack ~10ms, Hysteresis -4 dB, Hold, Release ~120ms)
-        if (gateGainNode && audioCtx) {
-          const nowMs = performance.now();
-          if (!state.gateEnabled) {
-            if (!state.gateIsOpen) {
-              state.gateIsOpen = true;
-              updateGateStatusUI();
-            }
-            gateGainNode.gain.setTargetAtTime(1, audioCtx.currentTime, 0.01);
-          } else {
-            const openThreshold = state.gateThresholdDb;
-            const closeThreshold = state.gateThresholdDb - 4; // 4 dB hysteresis prevents chatter
-
-            if (db >= openThreshold) {
-              state.gateLastOpenTime = nowMs;
-              if (!state.gateIsOpen) {
-                state.gateIsOpen = true;
-                gateGainNode.gain.setTargetAtTime(1, audioCtx.currentTime, 0.01); // ~10ms fast attack
-                updateGateStatusUI();
-              }
-            } else if (state.gateIsOpen) {
-              if (db >= closeThreshold) {
-                state.gateLastOpenTime = nowMs;
-              } else if (nowMs - state.gateLastOpenTime >= state.gateHoldMs) {
-                state.gateIsOpen = false;
-                gateGainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.12); // ~120ms smooth release
-                updateGateStatusUI();
-              }
-            }
-          }
-        }
-
-        if (peak >= 0.92) {
-          els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500 text-white border border-rose-400 shadow-sm shadow-rose-500/50 transition-colors';
-        } else {
-          els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors';
-        }
-
-        // 3. Draw Post-Gate Visualizer
-        if (state.vizMode === 'bars') {
-          analyserNode.getByteFrequencyData(freqData);
-          const barCount = Math.min(48, bufferLength);
-          const gap = 3;
-          const barWidth = (width - gap * (barCount - 1)) / barCount;
-
-          for (let i = 0; i < barCount; i++) {
-            const val = freqData[i] / 255;
-            const barHeight = Math.max(3, val * (height - 16));
-            const x = i * (barWidth + gap);
-            const y = height - barHeight;
-
-            const grad = canvasCtx.createLinearGradient(0, y, 0, height);
-            grad.addColorStop(0, '#22d3ee'); // cyan-400
-            grad.addColorStop(0.5, '#10b981'); // emerald-500
-            grad.addColorStop(1, '#064e3b'); // emerald-900
-
-            canvasCtx.fillStyle = grad;
-            canvasCtx.beginPath();
-            canvasCtx.roundRect(x, y, barWidth, barHeight, [4, 4, 0, 0]);
-            canvasCtx.fill();
-          }
-        } else {
-          // Waveform mode
-          analyserNode.getByteTimeDomainData(postTimeData);
-          canvasCtx.lineWidth = 2.5;
-          canvasCtx.strokeStyle = '#10b981';
-          canvasCtx.shadowColor = 'rgba(16, 185, 129, 0.5)';
-          canvasCtx.shadowBlur = 8;
-          canvasCtx.beginPath();
-
-          const sliceWidth = width / postTimeData.length;
-          let x = 0;
-          for (let i = 0; i < postTimeData.length; i++) {
-            const v = postTimeData[i] / 128.0;
-            const y = (v * height) / 2;
-            if (i === 0) canvasCtx.moveTo(x, y);
-            else canvasCtx.lineTo(x, y);
-            x += sliceWidth;
-          }
-          canvasCtx.lineTo(width, height / 2);
-          canvasCtx.stroke();
-          canvasCtx.shadowBlur = 0;
-        }
-      }
-
-      draw();
-    }
-
-    // =========================================================================
-    // 7. EVENT LISTENERS
-    // =========================================================================
-    // Power / Go Live Toggle
-    els.powerBtn.addEventListener('click', () => {
-      if (state.isLive) stopLiveMic();
-      else startLiveMic();
+// ... existing code ... -->
+    // Device Selection, Android BT Mode, Output Engine & Test Speaker
+    els.androidBtModeToggle.addEventListener('change', async () => {
+      state.androidBtMediaMode = els.androidBtModeToggle.checked;
+      syncAndroidBtModeUI();
+      await populateDevices();
+      await restartIfLive();
     });
 
-    // Mute Toggle
-    els.muteBtn.addEventListener('click', () => {
-      state.isMuted = !state.isMuted;
-      els.muteBtnLabel.textContent = state.isMuted ? 'Unmute' : 'Mute';
-      if (state.isMuted) {
-        els.muteBtn.classList.add('bg-rose-500/20', 'border-rose-500/50', 'text-rose-200');
-      } else {
-        els.muteBtn.classList.remove('bg-rose-500/20', 'border-rose-500/50', 'text-rose-200');
-      }
-      updateEffectiveGain();
-      updateStatusUI();
+    els.outputEngineSelect.addEventListener('change', async () => {
+      state.outputEngine = els.outputEngineSelect.value;
+      await restartIfLive();
     });
 
-    // Push-to-Talk Mode Toggle
-    els.pttModeBtn.addEventListener('click', () => {
-      state.isPttMode = !state.isPttMode;
-      state.isPttActive = false;
-      els.pttModeState.textContent = state.isPttMode ? 'ON' : 'OFF';
-      els.pttModeState.className = state.isPttMode ? 'text-cyan-400' : 'text-slate-400';
+    els.testSpeakerBtn.addEventListener('click', playTestChime);
 
-      if (state.isPttMode) {
-        els.pttHoldContainer.classList.remove('hidden');
-        els.pttModeBtn.classList.add('border-cyan-500/50', 'bg-cyan-500/10');
-      } else {
-        els.pttHoldContainer.classList.add('hidden');
-        els.pttModeBtn.classList.remove('border-cyan-500/50', 'bg-cyan-500/10');
-      }
-      updateEffectiveGain();
-      updateStatusUI();
-    });
-
-    // Push-to-Talk Hold Logic (Mouse, Touch & Spacebar)
-    function setPttActive(active) {
-      if (!state.isLive || !state.isPttMode) return;
-      if (state.isPttActive === active) return;
-      state.isPttActive = active;
-
-      if (active) {
-        els.pttHoldBtn.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-100', 'scale-[0.99]');
-        els.pttHoldDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
-        els.pttHoldLabel.textContent = 'Talking... Release to Mute';
-      } else {
-        els.pttHoldBtn.classList.remove('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-100', 'scale-[0.99]');
-        els.pttHoldDot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
-        els.pttHoldLabel.textContent = 'Hold to Talk (or Spacebar)';
-      }
-      updateEffectiveGain();
-      updateStatusUI();
-    }
-
-    els.pttHoldBtn.addEventListener('mousedown', () => setPttActive(true));
-    els.pttHoldBtn.addEventListener('mouseup', () => setPttActive(false));
-    els.pttHoldBtn.addEventListener('mouseleave', () => setPttActive(false));
-    els.pttHoldBtn.addEventListener('touchstart', (e) => { e.preventDefault(); setPttActive(true); }, { passive: false });
-    els.pttHoldBtn.addEventListener('touchend', (e) => { e.preventDefault(); setPttActive(false); });
-    els.pttHoldBtn.addEventListener('touchcancel', () => setPttActive(false));
-
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && state.isPttMode && state.isLive && !e.repeat) {
-        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-        e.preventDefault();
-        setPttActive(true);
-      }
-    });
-
-    window.addEventListener('keyup', (e) => {
-      if (e.code === 'Space' && state.isPttMode) {
-        setPttActive(false);
-      }
-    });
-
-    // Gain Slider
-    els.gainSlider.addEventListener('input', (e) => {
-      state.gainPercent = Number(e.target.value);
-      els.gainReadout.textContent = `${state.gainPercent}%`;
-      updateEffectiveGain();
-    });
-
-    // Audio Processing Toggles
-    [els.echoToggle, els.noiseToggle, els.agcToggle].forEach((toggle) => {
-      toggle.addEventListener('change', restartIfLive);
-    });
-
-    // Proximity Gate Toggle & Smart AGC Interaction
-    els.gateToggle.addEventListener('change', async () => {
-      state.gateEnabled = els.gateToggle.checked;
-      els.agcGateNote.classList.toggle('hidden', !state.gateEnabled);
-
-      // Automatically turn OFF browser AGC when Proximity Gate is enabled
-      if (state.gateEnabled && els.agcToggle.checked) {
-        els.agcToggle.checked = false;
-        await restartIfLive();
-      }
-      updateThresholdMarkerUI();
-      updateGateStatusUI();
-    });
-
-    // Proximity Threshold & Hold Time Sliders
-    els.gateThresholdSlider.addEventListener('input', (e) => {
-      state.gateThresholdDb = Number(e.target.value);
-      updateThresholdMarkerUI();
-    });
-
-    els.gateHoldSlider.addEventListener('input', (e) => {
-      state.gateHoldMs = Number(e.target.value);
-      els.gateHoldVal.textContent = `${state.gateHoldMs} ms`;
-    });
-
-    // Proximity Gate Presets
-    const gatePresets = {
-      quiet: { threshold: -38, hold: 300 },
-      close: { threshold: -28, hold: 200 },
-      crowd: { threshold: -18, hold: 150 },
-    };
-
-    els.gatePresetBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.gatePreset;
-        const preset = gatePresets[key];
-        if (!preset) return;
-
-        state.gateThresholdDb = preset.threshold;
-        state.gateHoldMs = preset.hold;
-        els.gateThresholdSlider.value = preset.threshold;
-        els.gateHoldSlider.value = preset.hold;
-        els.gateHoldVal.textContent = `${preset.hold} ms`;
-        updateThresholdMarkerUI();
-
-        els.gatePresetBtns.forEach((b) => {
-          b.className = 'gate-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-400 border border-slate-700/80 hover:text-white transition-all text-center';
-        });
-        btn.className = 'gate-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all text-center';
-      });
-    });
-
-    // Close-Mic Voice Isolation Toggle
-    els.voiceIsoToggle.addEventListener('change', () => {
-      state.voiceIsoEnabled = els.voiceIsoToggle.checked;
-      applyVoiceIsolation();
-    });
-
-    // Ambient Noise Calibration (2-second measurement)
-    els.calibrateBtn.addEventListener('click', async () => {
-      if (state.isCalibrating) return;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showAlert('Microphone access is required to calibrate room noise.', 'error');
-        return;
-      }
-
-      state.isCalibrating = true;
-      els.calibrateBtn.disabled = true;
-      let tempStream = null;
-      let tempCtx = null;
-      let measureAnalyser = preGateAnalyser;
-
-      try {
-        if (!state.isLive || !measureAnalyser) {
-          const constraints = {
-            echoCancellation: els.echoToggle.checked,
-            noiseSuppression: els.noiseToggle.checked,
-            autoGainControl: false,
-          };
-          if (els.micSelect.value) constraints.deviceId = { exact: els.micSelect.value };
-          tempStream = await navigator.mediaDevices.getUserMedia({ audio: constraints, video: false });
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          tempCtx = new AudioContextClass();
-          const tempSrc = tempCtx.createMediaStreamSource(tempStream);
-          measureAnalyser = tempCtx.createAnalyser();
-          measureAnalyser.fftSize = 256;
-          tempSrc.connect(measureAnalyser);
-        }
-
-        const data = new Uint8Array(measureAnalyser.fftSize);
-        let maxAmbientDb = -60;
-        const durationMs = 2000;
-        const startTime = performance.now();
-
-        await new Promise((resolve) => {
-          function sample() {
-            const elapsed = performance.now() - startTime;
-            const remaining = Math.max(0, (durationMs - elapsed) / 1000).toFixed(1);
-            els.calibrateBtnLabel.textContent = `Stay silent — measuring noise... ${remaining}s`;
-
-            measureAnalyser.getByteTimeDomainData(data);
-            let sumSq = 0;
-            for (let i = 0; i < data.length; i++) {
-              const n = (data[i] - 128) / 128;
-              sumSq += n * n;
-            }
-            const rms = Math.sqrt(sumSq / data.length);
-            const db = rms > 0.0001 ? 20 * Math.log10(rms) : -60;
-            if (db > maxAmbientDb) maxAmbientDb = db;
-
-            if (elapsed < durationMs) {
-              requestAnimationFrame(sample);
-            } else {
-              resolve();
-            }
-          }
-          sample();
-        });
-
-        const ambientRounded = Math.max(-60, Math.round(maxAmbientDb));
-        const newThreshold = Math.max(-45, Math.min(-12, ambientRounded + 8));
-
-        state.gateThresholdDb = newThreshold;
-        els.gateThresholdSlider.value = newThreshold;
-        if (!state.gateEnabled) {
-          state.gateEnabled = true;
-          els.gateToggle.checked = true;
-          els.agcGateNote.classList.remove('hidden');
-        }
-        updateThresholdMarkerUI();
-        updateGateStatusUI();
-
-        showAlert(
-          `Room noise calibrated! Ambient peak: ${ambientRounded} dB → Gate Threshold set to ${newThreshold} dB (+8 dB margin).`,
-          'success'
-        );
-      } catch (err) {
-        console.error('Calibration failed:', err);
-        showAlert('Could not calibrate room noise. Please allow microphone access and try again.', 'error');
-      } finally {
-        if (tempStream) tempStream.getTracks().forEach((t) => t.stop());
-        if (tempCtx) tempCtx.close().catch(() => {});
-        state.isCalibrating = false;
-        els.calibrateBtn.disabled = false;
-        els.calibrateBtnLabel.textContent = 'Calibrate Room Noise (2s)';
-      }
-    });
-
-    // Device Selection & Refresh
     els.micSelect.addEventListener('change', restartIfLive);
     els.speakerSelect.addEventListener('change', applyOutputDevice);
     els.refreshDevicesBtn.addEventListener('click', populateDevices);
-
-    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
-      navigator.mediaDevices.addEventListener('devicechange', populateDevices);
-    }
-
-    // EQ Sliders & Presets
-    function syncEqUI() {
-      els.bassSlider.value = state.eq.bass;
-      els.midSlider.value = state.eq.mid;
-      els.trebleSlider.value = state.eq.treble;
-      els.bassVal.textContent = `${state.eq.bass > 0 ? '+' : ''}${state.eq.bass} dB`;
-      els.midVal.textContent = `${state.eq.mid > 0 ? '+' : ''}${state.eq.mid} dB`;
-      els.trebleVal.textContent = `${state.eq.treble > 0 ? '+' : ''}${state.eq.treble} dB`;
-      applyEQ();
-    }
-
-    els.bassSlider.addEventListener('input', (e) => { state.eq.bass = Number(e.target.value); syncEqUI(); });
-    els.midSlider.addEventListener('input', (e) => { state.eq.mid = Number(e.target.value); syncEqUI(); });
-    els.trebleSlider.addEventListener('input', (e) => { state.eq.treble = Number(e.target.value); syncEqUI(); });
-
-    const presets = {
-      natural: { bass: 0, mid: 0, treble: 0 },
-      voice: { bass: -2, mid: 5, treble: 3 },
-      megaphone: { bass: -10, mid: 10, treble: 4 },
-    };
-
-    els.eqPresetBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.preset;
-        state.eq = { ...presets[key] };
-        syncEqUI();
-
-        els.eqPresetBtns.forEach((b) => {
-          b.className = 'eq-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700 hover:text-white transition-colors';
-        });
-        btn.className = 'eq-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition-colors';
-      });
-    });
-
-    // Visualizer Mode Switch
-    els.vizBarsBtn.addEventListener('click', () => {
-      state.vizMode = 'bars';
-      els.vizBarsBtn.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-emerald-300 font-medium transition-colors';
-      els.vizWaveBtn.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-colors';
-    });
-
-    els.vizWaveBtn.addEventListener('click', () => {
-      state.vizMode = 'wave';
-      els.vizWaveBtn.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-emerald-300 font-medium transition-colors';
-      els.vizBarsBtn.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-colors';
-    });
-
-    // =========================================================================
-    // 8. INITIALIZATION
-    // =========================================================================
-    // 7.5. SCREEN WAKE LOCK & PWA INSTALLATION (ANDROID & iOS)
-    // =========================================================================
-    async function requestWakeLock() {
-      if (!els.wakeLockToggle.checked || !state.isLive) return;
-      if (!('wakeLock' in navigator)) return;
-      try {
-        wakeLockSentinel = await navigator.wakeLock.request('screen');
-        els.wakeLockStatus.classList.remove('hidden');
-        wakeLockSentinel.addEventListener('release', () => {
-          els.wakeLockStatus.classList.add('hidden');
-        });
-      } catch (err) {
-        console.warn('Wake Lock request failed:', err);
-      }
-    }
-
-    async function releaseWakeLock() {
-      if (wakeLockSentinel) {
-        try {
-          await wakeLockSentinel.release();
-        } catch (err) {}
-        wakeLockSentinel = null;
-      }
-      els.wakeLockStatus.classList.add('hidden');
-    }
-
-    els.wakeLockToggle.addEventListener('change', () => {
-      if (els.wakeLockToggle.checked && state.isLive) requestWakeLock();
-      else releaseWakeLock();
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.isLive && els.wakeLockToggle.checked) {
-        requestWakeLock();
-      }
-    });
-
-    /**
-     * Generates a crisp PNG microphone app icon on an offscreen canvas.
-     */
-    function generateAppIconDataUrl(size) {
-      const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
-      const ctx = c.getContext('2d');
-
-      // Rounded dark studio background
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#020617');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.roundRect(0, 0, size, size, size * 0.22);
-      ctx.fill();
-
-      // Subtle glowing ring
-      const accentGrad = ctx.createLinearGradient(0, 0, size, size);
-      accentGrad.addColorStop(0, '#10b981');
-      accentGrad.addColorStop(1, '#06b6d4');
-
-      ctx.strokeStyle = accentGrad;
-      ctx.lineWidth = size * 0.045;
-      ctx.beginPath();
-      ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Microphone capsule
-      ctx.fillStyle = accentGrad;
-      const capW = size * 0.2;
-      const capH = size * 0.34;
-      ctx.beginPath();
-      ctx.roundRect((size - capW) / 2, size * 0.23, capW, capH, capW / 2);
-      ctx.fill();
-
-      // Microphone cradle arc & stand
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = size * 0.045;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(size / 2, size * 0.48, size * 0.17, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(size / 2, size * 0.65);
-      ctx.lineTo(size / 2, size * 0.76);
-      ctx.moveTo(size * 0.38, size * 0.76);
-      ctx.lineTo(size * 0.62, size * 0.76);
-      ctx.stroke();
-
-      return c.toDataURL('image/png');
-    }
-
-    function initDynamicPwaAssets() {
-      try {
-        const icon192 = generateAppIconDataUrl(192);
-        const icon512 = generateAppIconDataUrl(512);
-
-        const appleIconLink = document.getElementById('dynamicAppleIcon');
-        const faviconLink = document.getElementById('dynamicFavicon');
-        const manifestLink = document.getElementById('dynamicManifest');
-
-        if (appleIconLink) appleIconLink.href = icon192;
-        if (faviconLink) faviconLink.href = icon192;
-
-        const manifestObj = {
-          name: 'LiveMic Studio',
-          short_name: 'LiveMic',
-          description: 'Real-Time Bluetooth Microphone & Speaker Router',
-          start_url: window.location.href,
-          display: 'standalone',
-          background_color: '#020617',
-          theme_color: '#020617',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-          ],
-        };
-
-        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(blob);
-        if (manifestLink) manifestLink.href = manifestUrl;
-      } catch (err) {
-        console.warn('Dynamic PWA asset generation skipped:', err);
-      }
-    }
-
-    function isStandaloneMode() {
-      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    }
-
-    function updateInstallUI() {
-      if (isStandaloneMode()) {
-        els.installAppBtn.classList.add('hidden');
-        els.appModeBadge.classList.remove('hidden');
-        els.appModeBadge.classList.add('flex');
-      } else {
-        els.installAppBtn.classList.remove('hidden');
-        els.appModeBadge.classList.add('hidden');
-        els.appModeBadge.classList.remove('flex');
-      }
-    }
-
-    function selectInstallTab(platform) {
-      if (platform === 'ios') {
-        els.tabIosBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white shadow';
-        els.tabAndroidBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
-        els.panelIos.classList.remove('hidden');
-        els.panelAndroid.classList.add('hidden');
-      } else {
-        els.tabAndroidBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white shadow';
-        els.tabIosBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
-        els.panelAndroid.classList.remove('hidden');
-        els.panelIos.classList.add('hidden');
-      }
-    }
-
-    function openInstallModal() {
-      const ua = navigator.userAgent || '';
-      const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      selectInstallTab(isIos ? 'ios' : 'android');
-      els.installModal.classList.remove('hidden');
-    }
-
-    function closeInstallModal() {
-      els.installModal.classList.add('hidden');
-    }
-
-    async function triggerNativeInstall() {
-      if (!deferredInstallPrompt) return false;
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      els.modalNativeInstallBtn.classList.add('hidden');
-      if (outcome === 'accepted') {
-        closeInstallModal();
-      }
-      return true;
-    }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      els.modalNativeInstallBtn.classList.remove('hidden');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      closeInstallModal();
-      updateInstallUI();
-      showAlert('LiveMic Studio has been installed! You can now launch it from your Home Screen.', 'success');
-    });
-
-    els.installAppBtn.addEventListener('click', async () => {
-      if (deferredInstallPrompt) {
-        await triggerNativeInstall();
-      } else {
-        openInstallModal();
-      }
-    });
-
-    els.modalNativeInstallBtn.addEventListener('click', triggerNativeInstall);
-    els.closeInstallModalBtn.addEventListener('click', closeInstallModal);
-    els.installModal.addEventListener('click', (e) => {
-      if (e.target === els.installModal) closeInstallModal();
-    });
-    els.tabIosBtn.addEventListener('click', () => selectInstallTab('ios'));
-    els.tabAndroidBtn.addEventListener('click', () => selectInstallTab('android'));
-
-    // Copy buttons for Self-Hosting snippets (using execCommand for iFrame compatibility)
-    document.querySelectorAll('.copy-snippet-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = document.getElementById(btn.dataset.copyTarget);
-        if (!target) return;
-        const textarea = document.createElement('textarea');
-        textarea.value = target.textContent;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try {
-          document.execCommand('copy');
-          const orig = btn.textContent;
-          btn.textContent = 'Copied!';
-          btn.classList.add('text-emerald-300');
-          setTimeout(() => {
-            btn.textContent = orig;
-            btn.classList.remove('text-emerald-300');
-          }, 1500);
-        } catch (err) {
-          console.warn('Copy failed:', err);
-        }
-        document.body.removeChild(textarea);
-      });
-    });
-
-    // =========================================================================
-    // 8. INITIALIZATION
-    // =========================================================================
-    window.addEventListener('resize', resizeCanvas);
+// ... existing code ... -->
     window.addEventListener('load', () => {
       initDynamicPwaAssets();
       updateInstallUI();
+      syncAndroidBtModeUI();
       resizeCanvas();
       checkSinkIdSupport();
       populateDevices();
