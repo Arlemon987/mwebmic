@@ -400,11 +400,32 @@
 
             <!-- Microphone Input Select -->
             <div>
-              <label for="micSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Microphone Input</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="micSelect" class="block text-xs font-medium text-slate-400">Microphone Input</label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <span class="text-[11px] text-slate-400">Prefer Wired / Boya M1</span>
+                  <input id="preferExternalMicToggle" type="checkbox" checked class="sr-only peer" />
+                  <div class="w-8 h-4 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
+                </label>
+              </div>
               <select id="micSelect"
                 class="w-full rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500/70 focus:ring-1 focus:ring-emerald-500/50 transition-colors">
                 <option value="">Default Microphone</option>
               </select>
+              <p id="activeMicReadout" class="mt-1 text-[11px] text-slate-400 font-mono truncate">Active Input: Standby</p>
+            </div>
+
+            <!-- Wired TRRS Mic (Boya M1) Hijack Warning Banner -->
+            <div id="trrsWarningBox" class="hidden rounded-xl bg-amber-500/15 border border-amber-500/35 p-3 text-xs text-amber-100 leading-relaxed">
+              <div class="font-bold text-amber-300 mb-1 flex items-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+                <span>Wired Headset / Boya M1 Detected</span>
+              </div>
+              <p class="text-[11px] text-amber-100/90">
+                Android sees a TRRS mic (like Boya M1) as <strong>Mic + Wired Earphones</strong> and steals audio away from your Bluetooth speaker. Swipe down Android Quick Settings → tap <strong>Media Output</strong> → select your <strong>Bluetooth Speaker</strong> while keeping the mic plugged in.
+              </p>
             </div>
 
             <!-- Speaker / Bluetooth Output Select + Test Speaker Button -->
@@ -415,6 +436,10 @@
                   class="flex-1 min-w-0 rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/50 transition-colors">
                   <option value="">System Default Output</option>
                 </select>
+                <button id="selectOutputBtn" type="button"
+                  class="hidden shrink-0 px-2.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-all active:scale-95">
+                  Pick BT
+                </button>
                 <button id="testSpeakerBtn" type="button"
                   class="shrink-0 px-3 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-semibold text-cyan-200 flex items-center gap-1.5 transition-all active:scale-95">
                   <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -464,6 +489,23 @@
                 <li><strong>Check Speaker Bluetooth Profile:</strong> In Android Settings → Bluetooth → tap the gear icon next to your speaker → ensure <strong>Media audio</strong> is ON (and try turning <strong>Phone calls</strong> OFF if your speaker has a built-in mic).</li>
                 <li><strong>Check Media Output Tile:</strong> Swipe down your Android quick-settings shade and tap <strong>Media output</strong> to confirm your Bluetooth speaker is selected.</li>
                 <li><strong>Try Switching Output Engine:</strong> If Samsung/Xiaomi/Pixel routes differently, switch between <em>Direct WebAudio</em> and <em>HTML5 Audio Element</em> above and tap <strong>Test Speaker</strong>.</li>
+              </ul>
+            </details>
+
+            <!-- Collapsible External Wired Mic (Boya M1 TRRS) + Bluetooth Fix -->
+            <details class="rounded-xl bg-slate-950/80 border border-amber-500/30 p-3 group">
+              <summary class="cursor-pointer text-xs font-semibold text-emerald-300 hover:text-emerald-200 flex items-center justify-between list-none">
+                <span>External Wired Mic (Boya M1) + Bluetooth Fix</span>
+                <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </summary>
+              <ul class="mt-2.5 space-y-2 text-[11px] text-slate-300 leading-relaxed list-disc pl-4">
+                <li><strong>Why This Happens:</strong> The Boya M1 has a 4-pole <strong>TRRS</strong> plug, so Android thinks you plugged in <em>wired headphones + mic</em> and redirects all sound to the headphone jack instead of Bluetooth.</li>
+                <li><strong>1. Switch Android Media Output (No Extra App):</strong> Plug in the Boya M1 first, tap <strong>Go Live</strong>, then swipe down from the top of your Android screen → tap <strong>Media output</strong> (or press Volume → 3 dots) → select your <strong>Bluetooth Speaker</strong>.</li>
+                <li><strong>2. Check the Boya M1 Switch:</strong> Set the inline cylinder switch to <strong>Smartphone</strong> (not Camera) when plugged into a phone/dongle. Tap the mic and watch the VU Meter above to confirm it is picking up sound.</li>
+                <li><strong>3. If Android Won't Switch Output:</strong> Use <strong>Samsung SoundAssistant</strong> (<em>Separate App Sound</em> → route Chrome to Bluetooth) or a free audio router app like <strong>Lesser AudioSwitch</strong> to force output to Bluetooth while keeping the wired mic active.</li>
+                <li><strong>4. Permanent Hardware Fix:</strong> Use a <strong>TRRS-to-TRS Mic/Headphone Y-Splitter</strong> (plug Boya M1 into the Mic port, leave Headphone port empty) or a <strong>USB-C Mic-Only Adapter</strong> so Android stops detecting wired earphones.</li>
               </ul>
             </details>
           </div>
@@ -754,6 +796,7 @@ self.addEventListener('fetch', (e) =&gt; {
       isAndroid: isAndroidDevice,
       androidBtMediaMode: isAndroidDevice,
       outputEngine: isAndroidDevice ? 'webAudio' : 'audioElement',
+      preferExternalMic: true,
       // Close-Mic Proximity Gate & Voice Isolation state
       gateEnabled: true,
       gateThresholdDb: -28,
@@ -849,7 +892,11 @@ self.addEventListener('fetch', (e) =&gt; {
 
       // Audio Routing & Android BT Mode
       micSelect: document.getElementById('micSelect'),
+      preferExternalMicToggle: document.getElementById('preferExternalMicToggle'),
+      activeMicReadout: document.getElementById('activeMicReadout'),
+      trrsWarningBox: document.getElementById('trrsWarningBox'),
       speakerSelect: document.getElementById('speakerSelect'),
+      selectOutputBtn: document.getElementById('selectOutputBtn'),
       sinkSupportNote: document.getElementById('sinkSupportNote'),
       androidDefaultNote: document.getElementById('androidDefaultNote'),
       androidBtModeToggle: document.getElementById('androidBtModeToggle'),
@@ -1072,6 +1119,9 @@ self.addEventListener('fetch', (e) =&gt; {
         els.speakerSelect.classList.remove('opacity-60', 'cursor-not-allowed');
         els.sinkSupportNote.classList.add('hidden');
       }
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.selectAudioOutput === 'function') {
+        els.selectOutputBtn.classList.remove('hidden');
+      }
     }
 
     async function populateDevices() {
@@ -1134,23 +1184,37 @@ self.addEventListener('fetch', (e) =&gt; {
           els.micSelect.innerHTML = '<option value="">Default Microphone</option>';
         }
 
-        // Restore previous mic selection, or on Android auto-prefer internal phone mic
-        // to avoid triggering Bluetooth HFP/SCO call profile.
+        // Detect external wired TRRS / USB microphones (e.g., Boya BY-M1)
+        const btScoRegex = /bluetooth|sco|hands-free|buds|earbuds|airpods/i;
+        const wiredMicRegex = /wired|headset|external|usb|boya|lavalier|jack|line|aux/i;
+        const internalRegex = /internal|built-in|phone|speakerphone|default/i;
+
+        const detectedWiredMic = micDevices.find((d) => wiredMicRegex.test(d.label) && !btScoRegex.test(d.label));
+        els.trrsWarningBox.classList.toggle('hidden', !detectedWiredMic);
+
+        // Restore previous mic selection, or auto-prefer wired/external mic (Boya M1),
+        // falling back to internal phone mic so Bluetooth HFP/SCO call mode isn't triggered.
         if (prevMic && [...els.micSelect.options].some((o) => o.value === prevMic)) {
           els.micSelect.value = prevMic;
+        } else if (state.preferExternalMic && detectedWiredMic) {
+          els.micSelect.value = detectedWiredMic.deviceId;
         } else if (state.androidBtMediaMode && micDevices.length > 1) {
-          const btRegex = /bluetooth|headset|sco|hands-free|buds|earbuds|airpods/i;
-          const internalRegex = /internal|built-in|phone|speakerphone|default/i;
           const preferredMic =
-            micDevices.find((d) => internalRegex.test(d.label) && !btRegex.test(d.label)) ||
-            micDevices.find((d) => d.label && !btRegex.test(d.label));
+            micDevices.find((d) => internalRegex.test(d.label) && !btScoRegex.test(d.label)) ||
+            micDevices.find((d) => d.label && !btScoRegex.test(d.label));
           if (preferredMic) {
             els.micSelect.value = preferredMic.deviceId;
           }
         }
 
+        // Restore previous speaker, or if multiple sinks are exposed, prefer Bluetooth over wired headset
         if (prevSpeaker && [...els.speakerSelect.options].some((o) => o.value === prevSpeaker)) {
           els.speakerSelect.value = prevSpeaker;
+        } else if (speakerDevices.length > 1) {
+          const btSpeaker = speakerDevices.find((d) => /bluetooth|a2dp|speaker/i.test(d.label) && !/wired|headphone/i.test(d.label));
+          if (btSpeaker) {
+            els.speakerSelect.value = btSpeaker.deviceId;
+          }
         }
       } catch (err) {
         console.error('Device enumeration error:', err);
@@ -1304,6 +1368,14 @@ self.addEventListener('fetch', (e) =&gt; {
         // Re-populate devices now that permission is granted so full labels appear
         await populateDevices();
 
+        const activeTrack = micStream.getAudioTracks()[0];
+        if (activeTrack) {
+          els.activeMicReadout.textContent = `Active Input: ${activeTrack.label || 'Default Microphone'}`;
+          if (/wired|headset|external|usb|boya|lavalier/i.test(activeTrack.label || '')) {
+            els.trrsWarningBox.classList.remove('hidden');
+          }
+        }
+
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass({ latencyHint: 'interactive' });
         if (audioCtx.state === 'suspended') {
@@ -1452,6 +1524,7 @@ self.addEventListener('fetch', (e) =&gt; {
 
       els.vuBar.style.width = '0%';
       els.vuDbReadout.textContent = '-∞ dB';
+      els.activeMicReadout.textContent = 'Active Input: Standby';
       els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors';
 
       clearCanvas();
@@ -2014,6 +2087,25 @@ self.addEventListener('fetch', (e) =&gt; {
     });
 
     els.testSpeakerBtn.addEventListener('click', playTestChime);
+    els.preferExternalMicToggle.addEventListener('change', async () => {
+      state.preferExternalMic = els.preferExternalMicToggle.checked;
+      els.micSelect.value = '';
+      await populateDevices();
+      await restartIfLive();
+    });
+    els.selectOutputBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.selectAudioOutput !== 'function') return;
+      try {
+        const device = await navigator.mediaDevices.selectAudioOutput();
+        if (device && device.deviceId) {
+          await populateDevices();
+          els.speakerSelect.value = device.deviceId;
+          await applyOutputDevice();
+        }
+      } catch (err) {
+        console.warn('Output selection cancelled or unsupported:', err);
+      }
+    });
     els.micSelect.addEventListener('change', restartIfLive);
     els.speakerSelect.addEventListener('change', applyOutputDevice);
     els.refreshDevicesBtn.addEventListener('click', populateDevices);
