@@ -107,6 +107,21 @@
   <!-- Main Container -->
   <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6 lg:px-8 pb-12">
 
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4m-4 0h8" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">LiveMic Studio</h1>
+          <p class="text-xs text-slate-400">Bluetooth Mic & Anti-Feedback Router</p>
+        </div>
+      </div>
+
       <!-- Live Status Pill & Install App Button -->
       <div class="flex items-center gap-2">
         <!-- Smart Install App Button (Hidden in Standalone Mode) -->
@@ -228,16 +243,118 @@
           <!-- Live Input VU Meter -->
           <div>
             <div class="flex items-center justify-between text-xs mb-1.5">
-              <span class="text-slate-400 font-medium">Input Level (VU)</span>
+              <span class="text-slate-400 font-medium">Input Level (Pre-Gate VU)</span>
               <div class="flex items-center gap-2">
-                <span id="vuDbReadout" class="font-mono text-slate-400">-∞ dB</span>
+                <span class="text-[11px] text-amber-300/90 font-mono">Gate: <strong id="vuThresholdReadout">-28 dB</strong></span>
+                <span class="text-slate-700">|</span>
+                <span id="vuDbReadout" class="font-mono text-slate-300">-∞ dB</span>
                 <span id="clipIndicator" class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors">CLIP</span>
               </div>
             </div>
-            <!-- Meter Track -->
-            <div class="w-full h-3 rounded-full bg-slate-950 border border-slate-800 overflow-hidden p-0.5">
+            <!-- Meter Track with Gate Threshold Marker Line -->
+            <div class="relative w-full h-3.5 rounded-full bg-slate-950 border border-slate-800 overflow-hidden p-0.5">
               <div id="vuBar" class="h-full w-0 rounded-full transition-all duration-75 bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500"></div>
+              <!-- Gate Threshold Marker -->
+              <div id="vuThresholdMarker"
+                class="absolute top-0 bottom-0 w-0.5 bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.95)] pointer-events-none transition-all duration-100"
+                style="left: 53.3%;">
+              </div>
             </div>
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+              <span>-60 dB (Silence)</span>
+              <span class="text-amber-400/80">▲ Threshold (Below = Blocked)</span>
+              <span>0 dB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Close-Mic Proximity Gate & Anti-Crowd Isolation Card -->
+        <div class="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-slate-800/90 p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <h2 class="text-sm font-semibold text-slate-200">Close-Mic Proximity Gate</h2>
+            </div>
+
+            <!-- Enable/Disable Proximity Gate Switch -->
+            <label class="flex items-center gap-2 cursor-pointer">
+              <span class="text-xs font-medium text-slate-400">Active</span>
+              <input id="gateToggle" type="checkbox" checked class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+
+          <!-- Real-Time Gate Status Indicator -->
+          <div id="gateStatusBadge" class="mb-4 px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2 transition-all">
+            <div class="flex items-center gap-2">
+              <span id="gateStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span id="gateStatusText" class="text-xs font-bold tracking-wide text-amber-300">STANDBY — MUTED (NOISE BLOCKED)</span>
+            </div>
+            <span class="text-[10px] font-mono text-slate-500">SMART GATE</span>
+          </div>
+
+          <!-- Quick Proximity Presets -->
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            <button type="button" data-gate-preset="quiet"
+              class="gate-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-400 border border-slate-700/80 hover:text-white transition-all text-center">
+              Quiet Room
+              <span class="block text-[10px] font-mono opacity-75">-38 dB</span>
+            </button>
+            <button type="button" data-gate-preset="close"
+              class="gate-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all text-center">
+              Close-Mic
+              <span class="block text-[10px] font-mono opacity-75">-28 dB</span>
+            </button>
+            <button type="button" data-gate-preset="crowd"
+              class="gate-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-400 border border-slate-700/80 hover:text-white transition-all text-center">
+              Loud Crowd
+              <span class="block text-[10px] font-mono opacity-75">-18 dB</span>
+            </button>
+          </div>
+
+          <!-- Proximity Threshold Slider -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <label for="gateThresholdSlider" class="font-medium text-slate-300">Proximity Threshold</label>
+              <span id="gateThresholdVal" class="font-mono font-semibold text-amber-300">-28 dB</span>
+            </div>
+            <input id="gateThresholdSlider" type="range" min="-55" max="-10" value="-28" step="1" class="studio-slider w-full" />
+            <p class="text-[11px] text-slate-400 mt-1.5 leading-snug">
+              Higher threshold = must speak closer to the mic; blocks distant crowd noise and Bluetooth speaker echo.
+            </p>
+          </div>
+
+          <!-- Hold Time Slider -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <label for="gateHoldSlider" class="font-medium text-slate-300">Gate Hold Time</label>
+              <span id="gateHoldVal" class="font-mono font-semibold text-cyan-300">200 ms</span>
+            </div>
+            <input id="gateHoldSlider" type="range" min="50" max="600" value="200" step="10" class="studio-slider cyan-slider w-full" />
+            <p class="text-[11px] text-slate-500 mt-1">Keeps output open briefly between words so speech isn't cut off.</p>
+          </div>
+
+          <!-- Calibrate Room Noise Button & Voice Isolation Toggle -->
+          <div class="space-y-3 pt-3 border-t border-slate-800/80">
+            <button id="calibrateBtn" type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs font-bold tracking-wide flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+              <span id="calibrateBtnLabel">Calibrate Room Noise (2s)</span>
+            </button>
+
+            <!-- Close-Mic Voice Isolation Toggle -->
+            <label class="flex items-center justify-between cursor-pointer group pt-1">
+              <div>
+                <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Close-Mic Voice Isolation & Limiter</span>
+                <p class="text-[11px] text-slate-500">130 Hz High-Pass + 6.5 kHz Low-Pass + Anti-Feedback Limiter</p>
+              </div>
+              <input id="voiceIsoToggle" type="checkbox" checked class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-cyan-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
           </div>
         </div>
       </section>
@@ -342,6 +459,7 @@
               <div>
                 <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Auto Gain Control</span>
                 <p class="text-[11px] text-slate-500">Automatically levels voice loudness</p>
+                <p id="agcGateNote" class="text-[10px] text-amber-300/90 mt-0.5">Auto-disabled while Proximity Gate is ON so background noise isn't boosted.</p>
               </div>
               <input id="agcToggle" type="checkbox" class="sr-only peer" />
               <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
@@ -561,15 +679,28 @@ self.addEventListener('fetch', (e) =&gt; {
       gainPercent: 100,
       eq: { bass: 0, mid: 0, treble: 0 },
       sinkIdSupported: false,
+      // Close-Mic Proximity Gate & Voice Isolation state
+      gateEnabled: true,
+      gateThresholdDb: -28,
+      gateHoldMs: 200,
+      gateIsOpen: false,
+      gateLastOpenTime: 0,
+      voiceIsoEnabled: true,
+      isCalibrating: false,
     };
 
     let audioCtx = null;
     let micStream = null;
     let sourceNode = null;
+    let preGateAnalyser = null;
+    let highPassFilter = null;
+    let lowPassFilter = null;
     let bassFilter = null;
     let midFilter = null;
     let trebleFilter = null;
+    let gateGainNode = null;
     let gainNode = null;
+    let limiterNode = null;
     let analyserNode = null;
     let destNode = null;
     let animFrameId = null;
@@ -608,8 +739,24 @@ self.addEventListener('fetch', (e) =&gt; {
       echoToggle: document.getElementById('echoToggle'),
       noiseToggle: document.getElementById('noiseToggle'),
       agcToggle: document.getElementById('agcToggle'),
+      agcGateNote: document.getElementById('agcGateNote'),
       wakeLockToggle: document.getElementById('wakeLockToggle'),
       wakeLockStatus: document.getElementById('wakeLockStatus'),
+
+      gateToggle: document.getElementById('gateToggle'),
+      gateStatusBadge: document.getElementById('gateStatusBadge'),
+      gateStatusDot: document.getElementById('gateStatusDot'),
+      gateStatusText: document.getElementById('gateStatusText'),
+      gateThresholdSlider: document.getElementById('gateThresholdSlider'),
+      gateThresholdVal: document.getElementById('gateThresholdVal'),
+      gateHoldSlider: document.getElementById('gateHoldSlider'),
+      gateHoldVal: document.getElementById('gateHoldVal'),
+      gatePresetBtns: document.querySelectorAll('.gate-preset-btn'),
+      calibrateBtn: document.getElementById('calibrateBtn'),
+      calibrateBtnLabel: document.getElementById('calibrateBtnLabel'),
+      voiceIsoToggle: document.getElementById('voiceIsoToggle'),
+      vuThresholdReadout: document.getElementById('vuThresholdReadout'),
+      vuThresholdMarker: document.getElementById('vuThresholdMarker'),
 
       installAppBtn: document.getElementById('installAppBtn'),
       appModeBadge: document.getElementById('appModeBadge'),
@@ -822,6 +969,59 @@ self.addEventListener('fetch', (e) =&gt; {
       trebleFilter.gain.setTargetAtTime(state.eq.treble, now, 0.02);
     }
 
+    function applyVoiceIsolation() {
+      if (!audioCtx || !highPassFilter || !lowPassFilter || !limiterNode) return;
+      const now = audioCtx.currentTime;
+      if (state.voiceIsoEnabled) {
+        // 130 Hz High-Pass cuts crowd rumble, wind & speaker bass feedback
+        highPassFilter.frequency.setTargetAtTime(130, now, 0.02);
+        // 6.5 kHz Low-Pass cuts high-pitched feedback squeals & crowd hiss
+        lowPassFilter.frequency.setTargetAtTime(6500, now, 0.02);
+        // Anti-Feedback Limiter
+        limiterNode.threshold.setTargetAtTime(-6, now, 0.02);
+        limiterNode.knee.setTargetAtTime(6, now, 0.02);
+        limiterNode.ratio.setTargetAtTime(12, now, 0.02);
+        limiterNode.attack.setTargetAtTime(0.003, now, 0.02);
+        limiterNode.release.setTargetAtTime(0.1, now, 0.02);
+      } else {
+        highPassFilter.frequency.setTargetAtTime(10, now, 0.02);
+        lowPassFilter.frequency.setTargetAtTime(22000, now, 0.02);
+        limiterNode.threshold.setTargetAtTime(0, now, 0.02);
+        limiterNode.ratio.setTargetAtTime(1, now, 0.02);
+      }
+    }
+
+    function updateGateStatusUI() {
+      if (!state.gateEnabled) {
+        els.gateStatusBadge.className = 'mb-4 px-3.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-between gap-2 transition-all';
+        els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
+        els.gateStatusText.textContent = 'GATE BYPASSED — ALWAYS OPEN';
+        els.gateStatusText.className = 'text-xs font-bold tracking-wide text-cyan-300';
+        return;
+      }
+
+      if (state.isLive && state.gateIsOpen) {
+        els.gateStatusBadge.className = 'mb-4 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.2)] flex items-center justify-between gap-2 transition-all';
+        els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        els.gateStatusText.textContent = 'VOICE DETECTED — OUTPUT OPEN';
+        els.gateStatusText.className = 'text-xs font-bold tracking-wide text-emerald-300';
+      } else {
+        els.gateStatusBadge.className = 'mb-4 px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2 transition-all';
+        els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        els.gateStatusText.textContent = 'STANDBY — MUTED (NOISE BLOCKED)';
+        els.gateStatusText.className = 'text-xs font-bold tracking-wide text-amber-300';
+      }
+    }
+
+    function updateThresholdMarkerUI() {
+      els.gateThresholdVal.textContent = `${state.gateThresholdDb} dB`;
+      els.vuThresholdReadout.textContent = `${state.gateThresholdDb} dB`;
+      // Map -60 dB .. 0 dB to 0% .. 100%
+      const pct = Math.max(0, Math.min(100, ((state.gateThresholdDb + 60) / 60) * 100));
+      els.vuThresholdMarker.style.left = `${pct}%`;
+      els.vuThresholdMarker.classList.toggle('hidden', !state.gateEnabled);
+    }
+
     async function startLiveMic() {
       hideAlert();
 
@@ -852,8 +1052,23 @@ self.addEventListener('fetch', (e) =&gt; {
           await audioCtx.resume();
         }
 
-        // Build Audio Processing Chain
+        // Build Anti-Crowd & Anti-Feedback DSP Audio Chain:
+        // MediaStreamSource -> Pre-Gate Analyser -> High-Pass (130 Hz) -> Low-Pass (6.5 kHz)
+        // -> 3-Band EQ -> Gate GainNode -> Master GainNode -> Anti-Feedback Limiter
+        // -> Post-Gate Analyser -> MediaStreamAudioDestinationNode
         sourceNode = audioCtx.createMediaStreamSource(micStream);
+
+        preGateAnalyser = audioCtx.createAnalyser();
+        preGateAnalyser.fftSize = 256;
+        preGateAnalyser.smoothingTimeConstant = 0.45;
+
+        highPassFilter = audioCtx.createBiquadFilter();
+        highPassFilter.type = 'highpass';
+        highPassFilter.Q.value = 0.707;
+
+        lowPassFilter = audioCtx.createBiquadFilter();
+        lowPassFilter.type = 'lowpass';
+        lowPassFilter.Q.value = 0.707;
 
         bassFilter = audioCtx.createBiquadFilter();
         bassFilter.type = 'lowshelf';
@@ -868,7 +1083,13 @@ self.addEventListener('fetch', (e) =&gt; {
         trebleFilter.type = 'highshelf';
         trebleFilter.frequency.value = 4500;
 
+        gateGainNode = audioCtx.createGain();
+        gateGainNode.gain.value = state.gateEnabled ? 0 : 1;
+
         gainNode = audioCtx.createGain();
+
+        limiterNode = audioCtx.createDynamicsCompressor();
+
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 256;
         analyserNode.smoothingTimeConstant = 0.78;
@@ -876,11 +1097,16 @@ self.addEventListener('fetch', (e) =&gt; {
         // Route to MediaStreamAudioDestinationNode -> <audio> element for setSinkId() support
         destNode = audioCtx.createMediaStreamDestination();
 
-        sourceNode.connect(bassFilter);
+        sourceNode.connect(preGateAnalyser);
+        preGateAnalyser.connect(highPassFilter);
+        highPassFilter.connect(lowPassFilter);
+        lowPassFilter.connect(bassFilter);
         bassFilter.connect(midFilter);
         midFilter.connect(trebleFilter);
-        trebleFilter.connect(gainNode);
-        gainNode.connect(analyserNode);
+        trebleFilter.connect(gateGainNode);
+        gateGainNode.connect(gainNode);
+        gainNode.connect(limiterNode);
+        limiterNode.connect(analyserNode);
         analyserNode.connect(destNode);
 
         els.outputAudio.srcObject = destNode.stream;
@@ -889,12 +1115,16 @@ self.addEventListener('fetch', (e) =&gt; {
         try {
           await els.outputAudio.play();
         } catch (playErr) {
-          console.warn('Audio element autoplay fallback:', playErr);
+          console.warn('Audio element autoplay fallback, routing to destination:', playErr);
+          analyserNode.connect(audioCtx.destination);
         }
 
         state.isLive = true;
+        state.gateIsOpen = !state.gateEnabled;
+        applyVoiceIsolation();
         applyEQ();
         updateEffectiveGain();
+        updateGateStatusUI();
         updateStatusUI();
         startVisualizer();
         await requestWakeLock();
@@ -932,7 +1162,8 @@ self.addEventListener('fetch', (e) =&gt; {
       }
 
       els.outputAudio.srcObject = null;
-      sourceNode = bassFilter = midFilter = trebleFilter = gainNode = analyserNode = destNode = null;
+      sourceNode = preGateAnalyser = highPassFilter = lowPassFilter = bassFilter = midFilter = trebleFilter = gateGainNode = gainNode = limiterNode = analyserNode = destNode = null;
+      state.gateIsOpen = false;
 
       // Reset VU Meter & Canvas
       els.vuBar.style.width = '0%';
@@ -940,6 +1171,7 @@ self.addEventListener('fetch', (e) =&gt; {
       els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors';
       clearCanvas();
       releaseWakeLock();
+      updateGateStatusUI();
       updateStatusUI();
     }
 
@@ -968,13 +1200,14 @@ self.addEventListener('fetch', (e) =&gt; {
     }
 
     function startVisualizer() {
-      if (!analyserNode) return;
+      if (!analyserNode || !preGateAnalyser) return;
       const bufferLength = analyserNode.frequencyBinCount;
       const freqData = new Uint8Array(bufferLength);
-      const timeData = new Uint8Array(analyserNode.fftSize);
+      const postTimeData = new Uint8Array(analyserNode.fftSize);
+      const preTimeData = new Uint8Array(preGateAnalyser.fftSize);
 
       function draw() {
-        if (!state.isLive || !analyserNode) return;
+        if (!state.isLive || !analyserNode || !preGateAnalyser) return;
         animFrameId = requestAnimationFrame(draw);
 
         const rect = els.canvas.parentElement.getBoundingClientRect();
@@ -983,22 +1216,54 @@ self.addEventListener('fetch', (e) =&gt; {
 
         canvasCtx.clearRect(0, 0, width, height);
 
-        // Compute RMS & Peak for VU Meter
-        analyserNode.getByteTimeDomainData(timeData);
+        // 1. Measure Pre-Gate Input RMS & Peak (unaffected by gate muting)
+        preGateAnalyser.getByteTimeDomainData(preTimeData);
         let sumSquares = 0;
         let peak = 0;
-        for (let i = 0; i < timeData.length; i++) {
-          const normalized = (timeData[i] - 128) / 128;
+        for (let i = 0; i < preTimeData.length; i++) {
+          const normalized = (preTimeData[i] - 128) / 128;
           const absVal = Math.abs(normalized);
           if (absVal > peak) peak = absVal;
           sumSquares += normalized * normalized;
         }
-        const rms = Math.sqrt(sumSquares / timeData.length);
-        const levelPercent = Math.min(100, Math.round(rms * 240));
+        const rms = Math.sqrt(sumSquares / preTimeData.length);
         const db = rms > 0.0001 ? Math.max(-60, Math.round(20 * Math.log10(rms))) : -60;
+        const levelPercent = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
 
         els.vuBar.style.width = `${levelPercent}%`;
         els.vuDbReadout.textContent = db <= -60 ? '-∞ dB' : `${db} dB`;
+
+        // 2. Smart Proximity Gate Evaluation (Attack ~10ms, Hysteresis -4 dB, Hold, Release ~120ms)
+        if (gateGainNode && audioCtx) {
+          const nowMs = performance.now();
+          if (!state.gateEnabled) {
+            if (!state.gateIsOpen) {
+              state.gateIsOpen = true;
+              updateGateStatusUI();
+            }
+            gateGainNode.gain.setTargetAtTime(1, audioCtx.currentTime, 0.01);
+          } else {
+            const openThreshold = state.gateThresholdDb;
+            const closeThreshold = state.gateThresholdDb - 4; // 4 dB hysteresis prevents chatter
+
+            if (db >= openThreshold) {
+              state.gateLastOpenTime = nowMs;
+              if (!state.gateIsOpen) {
+                state.gateIsOpen = true;
+                gateGainNode.gain.setTargetAtTime(1, audioCtx.currentTime, 0.01); // ~10ms fast attack
+                updateGateStatusUI();
+              }
+            } else if (state.gateIsOpen) {
+              if (db >= closeThreshold) {
+                state.gateLastOpenTime = nowMs;
+              } else if (nowMs - state.gateLastOpenTime >= state.gateHoldMs) {
+                state.gateIsOpen = false;
+                gateGainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.12); // ~120ms smooth release
+                updateGateStatusUI();
+              }
+            }
+          }
+        }
 
         if (peak >= 0.92) {
           els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500 text-white border border-rose-400 shadow-sm shadow-rose-500/50 transition-colors';
@@ -1006,7 +1271,7 @@ self.addEventListener('fetch', (e) =&gt; {
           els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors';
         }
 
-        // Draw Visualizer
+        // 3. Draw Post-Gate Visualizer
         if (state.vizMode === 'bars') {
           analyserNode.getByteFrequencyData(freqData);
           const barCount = Math.min(48, bufferLength);
@@ -1031,16 +1296,17 @@ self.addEventListener('fetch', (e) =&gt; {
           }
         } else {
           // Waveform mode
+          analyserNode.getByteTimeDomainData(postTimeData);
           canvasCtx.lineWidth = 2.5;
           canvasCtx.strokeStyle = '#10b981';
           canvasCtx.shadowColor = 'rgba(16, 185, 129, 0.5)';
           canvasCtx.shadowBlur = 8;
           canvasCtx.beginPath();
 
-          const sliceWidth = width / timeData.length;
+          const sliceWidth = width / postTimeData.length;
           let x = 0;
-          for (let i = 0; i < timeData.length; i++) {
-            const v = timeData[i] / 128.0;
+          for (let i = 0; i < postTimeData.length; i++) {
+            const v = postTimeData[i] / 128.0;
             const y = (v * height) / 2;
             if (i === 0) canvasCtx.moveTo(x, y);
             else canvasCtx.lineTo(x, y);
@@ -1145,6 +1411,154 @@ self.addEventListener('fetch', (e) =&gt; {
     // Audio Processing Toggles
     [els.echoToggle, els.noiseToggle, els.agcToggle].forEach((toggle) => {
       toggle.addEventListener('change', restartIfLive);
+    });
+
+    // Proximity Gate Toggle & Smart AGC Interaction
+    els.gateToggle.addEventListener('change', async () => {
+      state.gateEnabled = els.gateToggle.checked;
+      els.agcGateNote.classList.toggle('hidden', !state.gateEnabled);
+
+      // Automatically turn OFF browser AGC when Proximity Gate is enabled
+      if (state.gateEnabled && els.agcToggle.checked) {
+        els.agcToggle.checked = false;
+        await restartIfLive();
+      }
+      updateThresholdMarkerUI();
+      updateGateStatusUI();
+    });
+
+    // Proximity Threshold & Hold Time Sliders
+    els.gateThresholdSlider.addEventListener('input', (e) => {
+      state.gateThresholdDb = Number(e.target.value);
+      updateThresholdMarkerUI();
+    });
+
+    els.gateHoldSlider.addEventListener('input', (e) => {
+      state.gateHoldMs = Number(e.target.value);
+      els.gateHoldVal.textContent = `${state.gateHoldMs} ms`;
+    });
+
+    // Proximity Gate Presets
+    const gatePresets = {
+      quiet: { threshold: -38, hold: 300 },
+      close: { threshold: -28, hold: 200 },
+      crowd: { threshold: -18, hold: 150 },
+    };
+
+    els.gatePresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.gatePreset;
+        const preset = gatePresets[key];
+        if (!preset) return;
+
+        state.gateThresholdDb = preset.threshold;
+        state.gateHoldMs = preset.hold;
+        els.gateThresholdSlider.value = preset.threshold;
+        els.gateHoldSlider.value = preset.hold;
+        els.gateHoldVal.textContent = `${preset.hold} ms`;
+        updateThresholdMarkerUI();
+
+        els.gatePresetBtns.forEach((b) => {
+          b.className = 'gate-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-400 border border-slate-700/80 hover:text-white transition-all text-center';
+        });
+        btn.className = 'gate-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all text-center';
+      });
+    });
+
+    // Close-Mic Voice Isolation Toggle
+    els.voiceIsoToggle.addEventListener('change', () => {
+      state.voiceIsoEnabled = els.voiceIsoToggle.checked;
+      applyVoiceIsolation();
+    });
+
+    // Ambient Noise Calibration (2-second measurement)
+    els.calibrateBtn.addEventListener('click', async () => {
+      if (state.isCalibrating) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showAlert('Microphone access is required to calibrate room noise.', 'error');
+        return;
+      }
+
+      state.isCalibrating = true;
+      els.calibrateBtn.disabled = true;
+      let tempStream = null;
+      let tempCtx = null;
+      let measureAnalyser = preGateAnalyser;
+
+      try {
+        if (!state.isLive || !measureAnalyser) {
+          const constraints = {
+            echoCancellation: els.echoToggle.checked,
+            noiseSuppression: els.noiseToggle.checked,
+            autoGainControl: false,
+          };
+          if (els.micSelect.value) constraints.deviceId = { exact: els.micSelect.value };
+          tempStream = await navigator.mediaDevices.getUserMedia({ audio: constraints, video: false });
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          tempCtx = new AudioContextClass();
+          const tempSrc = tempCtx.createMediaStreamSource(tempStream);
+          measureAnalyser = tempCtx.createAnalyser();
+          measureAnalyser.fftSize = 256;
+          tempSrc.connect(measureAnalyser);
+        }
+
+        const data = new Uint8Array(measureAnalyser.fftSize);
+        let maxAmbientDb = -60;
+        const durationMs = 2000;
+        const startTime = performance.now();
+
+        await new Promise((resolve) => {
+          function sample() {
+            const elapsed = performance.now() - startTime;
+            const remaining = Math.max(0, (durationMs - elapsed) / 1000).toFixed(1);
+            els.calibrateBtnLabel.textContent = `Stay silent — measuring noise... ${remaining}s`;
+
+            measureAnalyser.getByteTimeDomainData(data);
+            let sumSq = 0;
+            for (let i = 0; i < data.length; i++) {
+              const n = (data[i] - 128) / 128;
+              sumSq += n * n;
+            }
+            const rms = Math.sqrt(sumSq / data.length);
+            const db = rms > 0.0001 ? 20 * Math.log10(rms) : -60;
+            if (db > maxAmbientDb) maxAmbientDb = db;
+
+            if (elapsed < durationMs) {
+              requestAnimationFrame(sample);
+            } else {
+              resolve();
+            }
+          }
+          sample();
+        });
+
+        const ambientRounded = Math.max(-60, Math.round(maxAmbientDb));
+        const newThreshold = Math.max(-45, Math.min(-12, ambientRounded + 8));
+
+        state.gateThresholdDb = newThreshold;
+        els.gateThresholdSlider.value = newThreshold;
+        if (!state.gateEnabled) {
+          state.gateEnabled = true;
+          els.gateToggle.checked = true;
+          els.agcGateNote.classList.remove('hidden');
+        }
+        updateThresholdMarkerUI();
+        updateGateStatusUI();
+
+        showAlert(
+          `Room noise calibrated! Ambient peak: ${ambientRounded} dB → Gate Threshold set to ${newThreshold} dB (+8 dB margin).`,
+          'success'
+        );
+      } catch (err) {
+        console.error('Calibration failed:', err);
+        showAlert('Could not calibrate room noise. Please allow microphone access and try again.', 'error');
+      } finally {
+        if (tempStream) tempStream.getTracks().forEach((t) => t.stop());
+        if (tempCtx) tempCtx.close().catch(() => {});
+        state.isCalibrating = false;
+        els.calibrateBtn.disabled = false;
+        els.calibrateBtnLabel.textContent = 'Calibrate Room Noise (2s)';
+      }
     });
 
     // Device Selection & Refresh
@@ -1451,6 +1865,8 @@ self.addEventListener('fetch', (e) =&gt; {
       resizeCanvas();
       checkSinkIdSupport();
       populateDevices();
+      updateThresholdMarkerUI();
+      updateGateStatusUI();
       updateStatusUI();
     });
   </script>
