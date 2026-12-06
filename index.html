@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>LiveMic Studio — Bluetooth Microphone</title>
+
+  <!-- Mobile App / PWA Meta Tags (iOS & Android) -->
+  <meta name="theme-color" content="#020617" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LiveMic Studio" />
+  <link id="dynamicManifest" rel="manifest" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" />
+  <link id="dynamicFavicon" rel="icon" type="image/png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          keyframes: {
+            'pulse-ring': {
+              '0%': { transform: 'scale(0.95)', opacity: '0.8' },
+              '70%': { transform: 'scale(1.22)', opacity: '0' },
+              '100%': { transform: 'scale(1.25)', opacity: '0' },
+            },
+          },
+          animation: {
+            'pulse-ring': 'pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom range slider styling for a sleek studio console look */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].studio-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #10b981;
+      border: 2px solid #020617;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #34d399;
+    }
+    input[type="range"].studio-slider.cyan-slider::-webkit-slider-thumb {
+      background: #06b6d4;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.45);
+    }
+    input[type="range"].studio-slider.cyan-slider::-webkit-slider-thumb:hover {
+      background: #22d3ee;
+    }
+    /* Prevent text selection on touch hold for Push-to-Talk */
+    .no-select {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    /* Safe-area padding for notched iPhones in standalone PWA mode */
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+  <!-- Subtle Ambient Background Glow -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/3 -right-32 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6 lg:px-8 pb-12">
+
+      <!-- Live Status Pill & Install App Button -->
+      <div class="flex items-center gap-2">
+        <!-- Smart Install App Button (Hidden in Standalone Mode) -->
+        <button id="installAppBtn" type="button"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 hover:from-emerald-500/30 hover:to-cyan-500/30 border border-emerald-500/40 text-xs font-semibold text-emerald-200 transition-all active:scale-95 shadow-sm">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>Install App</span>
+        </button>
+
+        <!-- Standalone App Mode Badge (Shown only when installed) -->
+        <div id="appModeBadge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-xs font-semibold text-cyan-300">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span>App Mode</span>
+        </div>
+
+        <div id="statusBadge" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-medium text-slate-400">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 transition-colors"></span>
+          <span id="statusText">Standby</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Notification / Error Banner (Hidden by default) -->
+    <div id="alertBanner" class="hidden mb-5 rounded-xl p-3.5 border text-sm flex items-start justify-between gap-3 transition-all">
+      <div class="flex items-start gap-2.5">
+        <svg id="alertIcon" class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        </svg>
+        <p id="alertMessage" class="leading-snug"></p>
+      </div>
+      <button id="closeAlertBtn" class="text-slate-400 hover:text-white p-1 rounded-lg transition-colors" aria-label="Dismiss notification">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- LEFT / TOP COLUMN: Power Console, Visualizer & VU Meter -->
+      <section class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- Main Live Control Card -->
+        <div class="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-slate-800/90 p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-col items-center justify-center py-3">
+            <!-- Prominent Go Live / Power Button -->
+            <div class="relative flex items-center justify-center mb-5">
+              <!-- Pulsing Ring (Active when Live) -->
+              <span id="powerPulseRing" class="hidden absolute inset-0 rounded-full bg-emerald-500/40 animate-pulse-ring pointer-events-none"></span>
+
+              <button id="powerBtn" type="button"
+                class="relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-800/90 border-2 border-slate-700 hover:border-emerald-500/70 flex flex-col items-center justify-center gap-1.5 shadow-2xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-500/30 group">
+                <svg id="powerIcon" class="w-10 h-10 text-slate-300 group-hover:text-emerald-400 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4m-4 0h8" />
+                </svg>
+                <span id="powerBtnLabel" class="text-xs font-bold uppercase tracking-widest text-slate-300 group-hover:text-white">Go Live</span>
+              </button>
+            </div>
+
+            <!-- Action Controls Row: Mute & Push-to-Talk Toggle -->
+            <div class="w-full grid grid-cols-2 gap-3 max-w-md">
+              <!-- Mute Button -->
+              <button id="muteBtn" type="button" disabled
+                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-98">
+                <svg id="muteIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
+                <span id="muteBtnLabel">Mute</span>
+              </button>
+
+              <!-- Push-to-Talk Mode Toggle -->
+              <button id="pttModeBtn" type="button"
+                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all active:scale-98">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+                </svg>
+                <span>PTT: <strong id="pttModeState" class="text-slate-400">OFF</strong></span>
+              </button>
+            </div>
+
+            <!-- Push-to-Talk Hold Button (Visible when PTT Mode is ON) -->
+            <div id="pttHoldContainer" class="hidden w-full max-w-md mt-3">
+              <button id="pttHoldBtn" type="button" disabled
+                class="no-select w-full py-3.5 px-5 rounded-xl bg-cyan-500/15 border-2 border-cyan-500/40 text-cyan-200 font-bold text-sm tracking-wide flex items-center justify-center gap-2 hover:bg-cyan-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all select-none">
+                <span id="pttHoldDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                <span id="pttHoldLabel">Hold to Talk (or Spacebar)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Visualizer & VU Meter Card -->
+        <div class="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-slate-800/90 p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-semibold text-slate-200">Real-Time Audio Monitor</h2>
+            </div>
+            <!-- Visualizer Mode Switch -->
+            <div class="flex bg-slate-950/80 p-0.5 rounded-lg border border-slate-800 text-xs">
+              <button id="vizBarsBtn" type="button" class="px-2.5 py-1 rounded-md bg-slate-800 text-emerald-300 font-medium transition-colors">Bars</button>
+              <button id="vizWaveBtn" type="button" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-colors">Wave</button>
+            </div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="relative w-full h-36 sm:h-44 rounded-xl bg-slate-950/90 border border-slate-800/80 overflow-hidden mb-4">
+            <canvas id="visualizerCanvas" class="w-full h-full block"></canvas>
+            <div id="vizIdleOverlay" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <span class="text-xs font-medium text-slate-500 tracking-wide">Tap "Go Live" to start monitoring</span>
+            </div>
+          </div>
+
+          <!-- Live Input VU Meter -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-slate-400 font-medium">Input Level (VU)</span>
+              <div class="flex items-center gap-2">
+                <span id="vuDbReadout" class="font-mono text-slate-400">-∞ dB</span>
+                <span id="clipIndicator" class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors">CLIP</span>
+              </div>
+            </div>
+            <!-- Meter Track -->
+            <div class="w-full h-3 rounded-full bg-slate-950 border border-slate-800 overflow-hidden p-0.5">
+              <div id="vuBar" class="h-full w-0 rounded-full transition-all duration-75 bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT / BOTTOM COLUMN: Devices, Volume, Feedback Prevention & EQ -->
+      <section class="lg:col-span-5 flex flex-col gap-5">
+
+        <!-- Audio Device Routing Card -->
+        <div class="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-slate-800/90 p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11" />
+              </svg>
+              Audio Routing
+            </h2>
+            <button id="refreshDevicesBtn" type="button"
+              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 hover:text-white border border-slate-700 transition-colors">
+              <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Refresh
+            </button>
+          </div>
+
+          <div class="space-y-3.5">
+            <!-- Microphone Input Select -->
+            <div>
+              <label for="micSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Microphone Input</label>
+              <select id="micSelect"
+                class="w-full rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500/70 focus:ring-1 focus:ring-emerald-500/50 transition-colors">
+                <option value="">Default Microphone</option>
+              </select>
+            </div>
+
+            <!-- Speaker / Bluetooth Output Select -->
+            <div>
+              <label for="speakerSelect" class="block text-xs font-medium text-slate-400 mb-1.5">Speaker / Bluetooth Output</label>
+              <select id="speakerSelect"
+                class="w-full rounded-xl bg-slate-950/90 border border-slate-800 px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500/70 focus:ring-1 focus:ring-cyan-500/50 transition-colors">
+                <option value="">System Default Output</option>
+              </select>
+              <p id="sinkSupportNote" class="hidden mt-1.5 text-[11px] text-amber-300/90 leading-relaxed">
+                Your browser manages audio output at the OS level. Audio will automatically route to your active Bluetooth speaker or default system output.
+              </p>
+            </div>
+
+            <!-- Compact Bluetooth Setup Tip -->
+            <div class="rounded-xl bg-cyan-500/10 border border-cyan-500/20 p-3 flex items-start gap-2.5">
+              <svg class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p class="text-xs text-cyan-100/85 leading-relaxed">
+                <strong class="text-cyan-300">Bluetooth Tip:</strong> Pair your Bluetooth speaker in your device's OS Bluetooth settings first, then tap <strong>Refresh</strong> to route audio to it.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gain & Feedback Prevention Card -->
+        <div class="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-slate-800/90 p-5 shadow-xl">
+          <h2 class="text-sm font-semibold text-slate-200 mb-4">Gain & Feedback Control</h2>
+
+          <!-- Output Volume / Gain Slider -->
+          <div class="mb-5">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <label for="gainSlider" class="font-medium text-slate-300">Output Volume / Gain</label>
+              <span id="gainReadout" class="font-mono font-semibold text-emerald-400">100%</span>
+            </div>
+            <input id="gainSlider" type="range" min="0" max="200" value="100" step="1" class="studio-slider w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+              <span>0%</span>
+              <span>100%</span>
+              <span>200% (Boost)</span>
+            </div>
+          </div>
+
+          <!-- Feedback Prevention Toggles -->
+          <div class="space-y-2.5 pt-3 border-t border-slate-800/80">
+            <!-- Echo Cancellation -->
+            <label class="flex items-center justify-between cursor-pointer group">
+              <div>
+                <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Echo Cancellation</span>
+                <p class="text-[11px] text-slate-500">Prevents howling near Bluetooth speakers</p>
+              </div>
+              <input id="echoToggle" type="checkbox" checked class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+
+            <!-- Noise Suppression -->
+            <label class="flex items-center justify-between cursor-pointer group">
+              <div>
+                <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Noise Suppression</span>
+                <p class="text-[11px] text-slate-500">Reduces background hiss & fan noise</p>
+              </div>
+              <input id="noiseToggle" type="checkbox" checked class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+
+            <!-- Auto Gain Control -->
+            <label class="flex items-center justify-between cursor-pointer group">
+              <div>
+                <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Auto Gain Control</span>
+                <p class="text-[11px] text-slate-500">Automatically levels voice loudness</p>
+              </div>
+              <input id="agcToggle" type="checkbox" class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+
+            <!-- Screen Wake Lock Toggle -->
+            <label class="flex items-center justify-between cursor-pointer group pt-2 border-t border-slate-800/60">
+              <div>
+                <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors flex items-center gap-1.5">
+                  Keep Screen Awake
+                  <span id="wakeLockStatus" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Active</span>
+                </span>
+                <p class="text-[11px] text-slate-500">Prevents phone from sleeping while live</p>
+              </div>
+              <input id="wakeLockToggle" type="checkbox" checked class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-cyan-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Voice EQ & Presets Card -->
+        <div class="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-slate-800/90 p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-semibold text-slate-200">Voice EQ & Tone</h2>
+            <!-- Quick Presets -->
+            <div class="flex gap-1.5">
+              <button type="button" data-preset="natural" class="eq-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition-colors">Natural</button>
+              <button type="button" data-preset="voice" class="eq-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700 hover:text-white transition-colors">Voice Boost</button>
+              <button type="button" data-preset="megaphone" class="eq-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700 hover:text-white transition-colors">Megaphone</button>
+            </div>
+          </div>
+
+          <div class="space-y-3.5">
+            <!-- Bass -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Bass (100 Hz)</span>
+                <span id="bassVal" class="font-mono text-cyan-300">0 dB</span>
+              </div>
+              <input id="bassSlider" type="range" min="-12" max="12" value="0" step="1" class="studio-slider cyan-slider w-full" />
+            </div>
+
+            <!-- Mid -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Mid (1.2 kHz)</span>
+                <span id="midVal" class="font-mono text-cyan-300">0 dB</span>
+              </div>
+              <input id="midSlider" type="range" min="-12" max="12" value="0" step="1" class="studio-slider cyan-slider w-full" />
+            </div>
+
+            <!-- Treble -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Treble (4.5 kHz)</span>
+                <span id="trebleVal" class="font-mono text-cyan-300">0 dB</span>
+              </div>
+              <input id="trebleSlider" type="range" min="-12" max="12" value="0" step="1" class="studio-slider cyan-slider w-full" />
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+  <!-- Hidden Audio Output Element for setSinkId() Routing -->
+  <audio id="outputAudio" autoplay playsinline></audio>
+
+  <!-- Interactive Install App Guide Modal (iOS & Android) -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-5 sm:p-6">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-md">
+            <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4m-4 0h8" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Install LiveMic Studio</h3>
+            <p class="text-xs text-slate-400">Add to your Home Screen like a native app</p>
+          </div>
+        </div>
+        <button id="closeInstallModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Platform Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950 border border-slate-800 mb-4">
+        <button id="tabIosBtn" type="button" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white shadow">
+          iPhone / iPad (iOS)
+        </button>
+        <button id="tabAndroidBtn" type="button" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200">
+          Android
+        </button>
+      </div>
+
+      <!-- iOS Instructions Panel -->
+      <div id="panelIos" class="space-y-3 text-sm text-slate-300">
+        <ol class="space-y-2.5">
+          <li class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Open this page in <strong>Safari</strong> on your iPhone or iPad.</span>
+          </li>
+          <li class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span class="flex flex-wrap items-center gap-1.5">
+              Tap the <strong>Share</strong> button
+              <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" />
+                </svg>
+              </span>
+              at the bottom of Safari.
+            </span>
+          </li>
+          <li class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Scroll down and tap <strong>"Add to Home Screen"</strong>.</span>
+          </li>
+          <li class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span class="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+            <span>Tap <strong>"Add"</strong> in the top-right corner to launch LiveMic Studio full-screen.</span>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Android Instructions Panel -->
+      <div id="panelAndroid" class="hidden space-y-3 text-sm text-slate-300">
+        <button id="modalNativeInstallBtn" type="button"
+          class="hidden w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-sm shadow-lg hover:brightness-110 transition-all">
+          Install Now (One-Tap)
+        </button>
+        <ol class="space-y-2.5">
+          <li class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Open this page in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>.</span>
+          </li>
+          <li class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>Tap the <strong>3-dot menu (⋮)</strong> in the top-right corner.</span>
+          </li>
+          <li class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong> and confirm.</span>
+          </li>
+        </ol>
+        <p class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 leading-relaxed">
+          <strong>Tip:</strong> Hosting this file over <strong>HTTPS</strong> (e.g., GitHub Pages or Netlify) enables automatic one-tap native installation on Android.
+        </p>
+      </div>
+
+      <!-- Expandable Self-Hosting Tip Accordion -->
+      <details class="mt-4 rounded-xl bg-slate-950/80 border border-slate-800 p-3 group">
+        <summary class="cursor-pointer text-xs font-semibold text-slate-300 hover:text-white flex items-center justify-between list-none">
+          <span>Self-Hosting Tip (GitHub Pages / Netlify Offline PWA)</span>
+          <svg class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </summary>
+        <div class="mt-3 space-y-3 text-xs text-slate-400">
+          <p>For full offline support when self-hosting, save these two files alongside <code class="text-cyan-300">index.html</code>:</p>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-emerald-300">manifest.json</span>
+              <button type="button" data-copy-target="snippetManifest" class="copy-snippet-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] transition-colors">Copy</button>
+            </div>
+            <pre id="snippetManifest" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto">{
+  "name": "LiveMic Studio",
+  "short_name": "LiveMic",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617"
+}</pre>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-emerald-300">sw.js (Service Worker)</span>
+              <button type="button" data-copy-target="snippetSw" class="copy-snippet-btn px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] transition-colors">Copy</button>
+            </div>
+            <pre id="snippetSw" class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto">self.addEventListener('install', (e) =&gt; self.skipWaiting());
+self.addEventListener('activate', (e) =&gt; e.waitUntil(clients.claim()));
+self.addEventListener('fetch', (e) =&gt; {
+  e.respondWith(fetch(e.request).catch(() =&gt; caches.match(e.request)));
+});</pre>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * LiveMic Studio — Web Audio API Live Microphone & Bluetooth Speaker Router
+     * Handles real-time mic capture, 3-band EQ, gain control, PTT gating,
+     * output device routing via setSinkId(), and Canvas visualization.
+     */
+
+    // =========================================================================
+    // 1. STATE & AUDIO NODES
+    // =========================================================================
+    const state = {
+      isLive: false,
+      isMuted: false,
+      isPttMode: false,
+      isPttActive: false,
+      vizMode: 'bars', // 'bars' | 'wave'
+      gainPercent: 100,
+      eq: { bass: 0, mid: 0, treble: 0 },
+      sinkIdSupported: false,
+    };
+
+    let audioCtx = null;
+    let micStream = null;
+    let sourceNode = null;
+    let bassFilter = null;
+    let midFilter = null;
+    let trebleFilter = null;
+    let gainNode = null;
+    let analyserNode = null;
+    let destNode = null;
+    let animFrameId = null;
+    let wakeLockSentinel = null;
+    let deferredInstallPrompt = null;
+
+    // =========================================================================
+    // 2. DOM REFERENCES
+    // =========================================================================
+    const els = {
+      powerBtn: document.getElementById('powerBtn'),
+      powerBtnLabel: document.getElementById('powerBtnLabel'),
+      powerIcon: document.getElementById('powerIcon'),
+      powerPulseRing: document.getElementById('powerPulseRing'),
+      statusBadge: document.getElementById('statusBadge'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+
+      muteBtn: document.getElementById('muteBtn'),
+      muteBtnLabel: document.getElementById('muteBtnLabel'),
+      pttModeBtn: document.getElementById('pttModeBtn'),
+      pttModeState: document.getElementById('pttModeState'),
+      pttHoldContainer: document.getElementById('pttHoldContainer'),
+      pttHoldBtn: document.getElementById('pttHoldBtn'),
+      pttHoldDot: document.getElementById('pttHoldDot'),
+      pttHoldLabel: document.getElementById('pttHoldLabel'),
+
+      micSelect: document.getElementById('micSelect'),
+      speakerSelect: document.getElementById('speakerSelect'),
+      sinkSupportNote: document.getElementById('sinkSupportNote'),
+      refreshDevicesBtn: document.getElementById('refreshDevicesBtn'),
+      refreshIcon: document.getElementById('refreshIcon'),
+
+      gainSlider: document.getElementById('gainSlider'),
+      gainReadout: document.getElementById('gainReadout'),
+      echoToggle: document.getElementById('echoToggle'),
+      noiseToggle: document.getElementById('noiseToggle'),
+      agcToggle: document.getElementById('agcToggle'),
+      wakeLockToggle: document.getElementById('wakeLockToggle'),
+      wakeLockStatus: document.getElementById('wakeLockStatus'),
+
+      installAppBtn: document.getElementById('installAppBtn'),
+      appModeBadge: document.getElementById('appModeBadge'),
+      installModal: document.getElementById('installModal'),
+      closeInstallModalBtn: document.getElementById('closeInstallModalBtn'),
+      tabIosBtn: document.getElementById('tabIosBtn'),
+      tabAndroidBtn: document.getElementById('tabAndroidBtn'),
+      panelIos: document.getElementById('panelIos'),
+      panelAndroid: document.getElementById('panelAndroid'),
+      modalNativeInstallBtn: document.getElementById('modalNativeInstallBtn'),
+
+      bassSlider: document.getElementById('bassSlider'),
+      midSlider: document.getElementById('midSlider'),
+      trebleSlider: document.getElementById('trebleSlider'),
+      bassVal: document.getElementById('bassVal'),
+      midVal: document.getElementById('midVal'),
+      trebleVal: document.getElementById('trebleVal'),
+      eqPresetBtns: document.querySelectorAll('.eq-preset-btn'),
+
+      canvas: document.getElementById('visualizerCanvas'),
+      vizIdleOverlay: document.getElementById('vizIdleOverlay'),
+      vizBarsBtn: document.getElementById('vizBarsBtn'),
+      vizWaveBtn: document.getElementById('vizWaveBtn'),
+      vuBar: document.getElementById('vuBar'),
+      vuDbReadout: document.getElementById('vuDbReadout'),
+      clipIndicator: document.getElementById('clipIndicator'),
+
+      outputAudio: document.getElementById('outputAudio'),
+      alertBanner: document.getElementById('alertBanner'),
+      alertMessage: document.getElementById('alertMessage'),
+      closeAlertBtn: document.getElementById('closeAlertBtn'),
+    };
+
+    const canvasCtx = els.canvas.getContext('2d');
+
+    // =========================================================================
+    // 3. UI HELPERS & NOTIFICATIONS
+    // =========================================================================
+    function showAlert(message, type = 'error') {
+      els.alertMessage.textContent = message;
+      els.alertBanner.classList.remove(
+        'hidden',
+        'bg-rose-500/15', 'border-rose-500/30', 'text-rose-200',
+        'bg-amber-500/15', 'border-amber-500/30', 'text-amber-200',
+        'bg-emerald-500/15', 'border-emerald-500/30', 'text-emerald-200'
+      );
+
+      if (type === 'error') {
+        els.alertBanner.classList.add('bg-rose-500/15', 'border-rose-500/30', 'text-rose-200');
+      } else if (type === 'warning') {
+        els.alertBanner.classList.add('bg-amber-500/15', 'border-amber-500/30', 'text-amber-200');
+      } else {
+        els.alertBanner.classList.add('bg-emerald-500/15', 'border-emerald-500/30', 'text-emerald-200');
+      }
+    }
+
+    function hideAlert() {
+      els.alertBanner.classList.add('hidden');
+    }
+
+    els.closeAlertBtn.addEventListener('click', hideAlert);
+
+    function updateStatusUI() {
+      if (!state.isLive) {
+        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600';
+        els.statusText.textContent = 'Standby';
+        els.statusText.className = 'text-slate-400';
+
+        els.powerPulseRing.classList.add('hidden');
+        els.powerBtn.className = 'relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-800/90 border-2 border-slate-700 hover:border-emerald-500/70 flex flex-col items-center justify-center gap-1.5 shadow-2xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-500/30 group';
+        els.powerIcon.className = 'w-10 h-10 text-slate-300 group-hover:text-emerald-400 transition-colors';
+        els.powerBtnLabel.textContent = 'Go Live';
+        els.powerBtnLabel.className = 'text-xs font-bold uppercase tracking-widest text-slate-300 group-hover:text-white';
+
+        els.muteBtn.disabled = true;
+        els.pttHoldBtn.disabled = true;
+        els.vizIdleOverlay.classList.remove('hidden');
+        return;
+      }
+
+      els.vizIdleOverlay.classList.add('hidden');
+      els.muteBtn.disabled = false;
+      els.pttHoldBtn.disabled = false;
+
+      const isTransmitting = !state.isMuted && (!state.isPttMode || state.isPttActive);
+
+      if (isTransmitting) {
+        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        els.statusText.textContent = 'LIVE — Transmitting';
+        els.statusText.className = 'text-emerald-300 font-semibold';
+
+        els.powerPulseRing.classList.remove('hidden', 'bg-rose-500/40');
+        els.powerPulseRing.classList.add('bg-emerald-500/40');
+        els.powerBtn.className = 'relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex flex-col items-center justify-center gap-1.5 shadow-2xl shadow-emerald-500/20 transition-all duration-200 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-500/30';
+        els.powerIcon.className = 'w-10 h-10 text-emerald-300';
+        els.powerBtnLabel.textContent = 'Live';
+        els.powerBtnLabel.className = 'text-xs font-bold uppercase tracking-widest text-emerald-200';
+      } else {
+        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        els.statusText.textContent = state.isMuted ? 'LIVE — Muted' : 'LIVE — PTT Ready';
+        els.statusText.className = 'text-amber-300 font-semibold';
+
+        els.powerPulseRing.classList.add('hidden');
+        els.powerBtn.className = 'relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-rose-500/15 border-2 border-rose-500/60 flex flex-col items-center justify-center gap-1.5 shadow-2xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-4 focus:ring-rose-500/30';
+        els.powerIcon.className = 'w-10 h-10 text-rose-400';
+        els.powerBtnLabel.textContent = state.isMuted ? 'Muted' : 'PTT Idle';
+        els.powerBtnLabel.className = 'text-xs font-bold uppercase tracking-widest text-rose-300';
+      }
+    }
+
+    // =========================================================================
+    // 4. DEVICE ENUMERATION & OUTPUT ROUTING (setSinkId)
+    // =========================================================================
+    function checkSinkIdSupport() {
+      state.sinkIdSupported = typeof els.outputAudio.setSinkId === 'function';
+      if (!state.sinkIdSupported) {
+        els.speakerSelect.disabled = true;
+        els.speakerSelect.classList.add('opacity-60', 'cursor-not-allowed');
+        els.sinkSupportNote.classList.remove('hidden');
+      } else {
+        els.speakerSelect.disabled = false;
+        els.speakerSelect.classList.remove('opacity-60', 'cursor-not-allowed');
+        els.sinkSupportNote.classList.add('hidden');
+      }
+    }
+
+    async function populateDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+        showAlert('Your browser does not support audio device enumeration. Please use a modern browser over HTTPS.', 'warning');
+        return;
+      }
+
+      try {
+        els.refreshIcon.classList.add('animate-spin');
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const prevMic = els.micSelect.value;
+        const prevSpeaker = els.speakerSelect.value;
+
+        els.micSelect.innerHTML = '';
+        els.speakerSelect.innerHTML = '';
+
+        let micCount = 0;
+        let speakerCount = 0;
+
+        devices.forEach((device) => {
+          const option = document.createElement('option');
+          option.value = device.deviceId;
+
+          if (device.kind === 'audioinput') {
+            micCount++;
+            option.textContent = device.label || `Microphone ${micCount}`;
+            els.micSelect.appendChild(option);
+          } else if (device.kind === 'audiooutput') {
+            speakerCount++;
+            option.textContent = device.label || `Speaker / Bluetooth ${speakerCount}`;
+            els.speakerSelect.appendChild(option);
+          }
+        });
+
+        if (micCount === 0) {
+          els.micSelect.innerHTML = '<option value="">Default Microphone</option>';
+        }
+        if (speakerCount === 0) {
+          els.speakerSelect.innerHTML = '<option value="">System Default / Active Bluetooth</option>';
+        }
+
+        // Restore previous selections if still connected
+        if ([...els.micSelect.options].some((o) => o.value === prevMic)) {
+          els.micSelect.value = prevMic;
+        }
+        if ([...els.speakerSelect.options].some((o) => o.value === prevSpeaker)) {
+          els.speakerSelect.value = prevSpeaker;
+        }
+      } catch (err) {
+        console.error('Device enumeration error:', err);
+      } finally {
+        setTimeout(() => els.refreshIcon.classList.remove('animate-spin'), 350);
+      }
+    }
+
+    async function applyOutputDevice() {
+      if (!state.sinkIdSupported) return;
+      const sinkId = els.speakerSelect.value;
+      if (!sinkId) return;
+
+      try {
+        await els.outputAudio.setSinkId(sinkId);
+      } catch (err) {
+        console.warn('setSinkId failed:', err);
+        showAlert('Could not switch audio output device. Using system default output instead.', 'warning');
+      }
+    }
+
+    // =========================================================================
+    // 5. WEB AUDIO API PIPELINE
+    // =========================================================================
+    function updateEffectiveGain() {
+      if (!gainNode || !audioCtx) return;
+      const shouldPassAudio = state.isLive && !state.isMuted && (!state.isPttMode || state.isPttActive);
+      const targetGain = shouldPassAudio ? state.gainPercent / 100 : 0;
+      // Smooth ramp prevents audible clicks/pops
+      gainNode.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.015);
+    }
+
+    function applyEQ() {
+      if (!audioCtx || !bassFilter || !midFilter || !trebleFilter) return;
+      const now = audioCtx.currentTime;
+      bassFilter.gain.setTargetAtTime(state.eq.bass, now, 0.02);
+      midFilter.gain.setTargetAtTime(state.eq.mid, now, 0.02);
+      trebleFilter.gain.setTargetAtTime(state.eq.treble, now, 0.02);
+    }
+
+    async function startLiveMic() {
+      hideAlert();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showAlert('Microphone access is not supported in this browser or requires an HTTPS connection.', 'error');
+        return;
+      }
+
+      try {
+        const audioConstraints = {
+          echoCancellation: els.echoToggle.checked,
+          noiseSuppression: els.noiseToggle.checked,
+          autoGainControl: els.agcToggle.checked,
+        };
+
+        if (els.micSelect.value) {
+          audioConstraints.deviceId = { exact: els.micSelect.value };
+        }
+
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
+
+        // Re-populate devices now that permission is granted so full Bluetooth/Mic labels appear
+        await populateDevices();
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass({ latencyHint: 'interactive' });
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+
+        // Build Audio Processing Chain
+        sourceNode = audioCtx.createMediaStreamSource(micStream);
+
+        bassFilter = audioCtx.createBiquadFilter();
+        bassFilter.type = 'lowshelf';
+        bassFilter.frequency.value = 100;
+
+        midFilter = audioCtx.createBiquadFilter();
+        midFilter.type = 'peaking';
+        midFilter.frequency.value = 1200;
+        midFilter.Q.value = 1.0;
+
+        trebleFilter = audioCtx.createBiquadFilter();
+        trebleFilter.type = 'highshelf';
+        trebleFilter.frequency.value = 4500;
+
+        gainNode = audioCtx.createGain();
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 256;
+        analyserNode.smoothingTimeConstant = 0.78;
+
+        // Route to MediaStreamAudioDestinationNode -> <audio> element for setSinkId() support
+        destNode = audioCtx.createMediaStreamDestination();
+
+        sourceNode.connect(bassFilter);
+        bassFilter.connect(midFilter);
+        midFilter.connect(trebleFilter);
+        trebleFilter.connect(gainNode);
+        gainNode.connect(analyserNode);
+        analyserNode.connect(destNode);
+
+        els.outputAudio.srcObject = destNode.stream;
+        await applyOutputDevice();
+
+        try {
+          await els.outputAudio.play();
+        } catch (playErr) {
+          console.warn('Audio element autoplay fallback:', playErr);
+        }
+
+        state.isLive = true;
+        applyEQ();
+        updateEffectiveGain();
+        updateStatusUI();
+        startVisualizer();
+        await requestWakeLock();
+      } catch (err) {
+        console.error('Failed to start microphone:', err);
+        stopLiveMic();
+
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          showAlert('Microphone permission was denied. Please allow microphone access in your browser settings and try again.', 'error');
+        } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+          showAlert('No microphone was found. Please connect a microphone and tap Refresh.', 'error');
+        } else {
+          showAlert(`Could not start microphone: ${err.message || 'Unknown error'}`, 'error');
+        }
+      }
+    }
+
+    function stopLiveMic() {
+      state.isLive = false;
+      state.isPttActive = false;
+
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+
+      if (micStream) {
+        micStream.getTracks().forEach((track) => track.stop());
+        micStream = null;
+      }
+
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+
+      els.outputAudio.srcObject = null;
+      sourceNode = bassFilter = midFilter = trebleFilter = gainNode = analyserNode = destNode = null;
+
+      // Reset VU Meter & Canvas
+      els.vuBar.style.width = '0%';
+      els.vuDbReadout.textContent = '-∞ dB';
+      els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors';
+      clearCanvas();
+      releaseWakeLock();
+      updateStatusUI();
+    }
+
+    async function restartIfLive() {
+      if (state.isLive) {
+        stopLiveMic();
+        await startLiveMic();
+      }
+    }
+
+    // =========================================================================
+    // 6. REAL-TIME CANVAS VISUALIZER & VU METER
+    // =========================================================================
+    function resizeCanvas() {
+      const rect = els.canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      els.canvas.width = rect.width * dpr;
+      els.canvas.height = rect.height * dpr;
+      canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!state.isLive) clearCanvas();
+    }
+
+    function clearCanvas() {
+      const rect = els.canvas.parentElement.getBoundingClientRect();
+      canvasCtx.clearRect(0, 0, rect.width, rect.height);
+    }
+
+    function startVisualizer() {
+      if (!analyserNode) return;
+      const bufferLength = analyserNode.frequencyBinCount;
+      const freqData = new Uint8Array(bufferLength);
+      const timeData = new Uint8Array(analyserNode.fftSize);
+
+      function draw() {
+        if (!state.isLive || !analyserNode) return;
+        animFrameId = requestAnimationFrame(draw);
+
+        const rect = els.canvas.parentElement.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
+
+        canvasCtx.clearRect(0, 0, width, height);
+
+        // Compute RMS & Peak for VU Meter
+        analyserNode.getByteTimeDomainData(timeData);
+        let sumSquares = 0;
+        let peak = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const normalized = (timeData[i] - 128) / 128;
+          const absVal = Math.abs(normalized);
+          if (absVal > peak) peak = absVal;
+          sumSquares += normalized * normalized;
+        }
+        const rms = Math.sqrt(sumSquares / timeData.length);
+        const levelPercent = Math.min(100, Math.round(rms * 240));
+        const db = rms > 0.0001 ? Math.max(-60, Math.round(20 * Math.log10(rms))) : -60;
+
+        els.vuBar.style.width = `${levelPercent}%`;
+        els.vuDbReadout.textContent = db <= -60 ? '-∞ dB' : `${db} dB`;
+
+        if (peak >= 0.92) {
+          els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500 text-white border border-rose-400 shadow-sm shadow-rose-500/50 transition-colors';
+        } else {
+          els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors';
+        }
+
+        // Draw Visualizer
+        if (state.vizMode === 'bars') {
+          analyserNode.getByteFrequencyData(freqData);
+          const barCount = Math.min(48, bufferLength);
+          const gap = 3;
+          const barWidth = (width - gap * (barCount - 1)) / barCount;
+
+          for (let i = 0; i < barCount; i++) {
+            const val = freqData[i] / 255;
+            const barHeight = Math.max(3, val * (height - 16));
+            const x = i * (barWidth + gap);
+            const y = height - barHeight;
+
+            const grad = canvasCtx.createLinearGradient(0, y, 0, height);
+            grad.addColorStop(0, '#22d3ee'); // cyan-400
+            grad.addColorStop(0.5, '#10b981'); // emerald-500
+            grad.addColorStop(1, '#064e3b'); // emerald-900
+
+            canvasCtx.fillStyle = grad;
+            canvasCtx.beginPath();
+            canvasCtx.roundRect(x, y, barWidth, barHeight, [4, 4, 0, 0]);
+            canvasCtx.fill();
+          }
+        } else {
+          // Waveform mode
+          canvasCtx.lineWidth = 2.5;
+          canvasCtx.strokeStyle = '#10b981';
+          canvasCtx.shadowColor = 'rgba(16, 185, 129, 0.5)';
+          canvasCtx.shadowBlur = 8;
+          canvasCtx.beginPath();
+
+          const sliceWidth = width / timeData.length;
+          let x = 0;
+          for (let i = 0; i < timeData.length; i++) {
+            const v = timeData[i] / 128.0;
+            const y = (v * height) / 2;
+            if (i === 0) canvasCtx.moveTo(x, y);
+            else canvasCtx.lineTo(x, y);
+            x += sliceWidth;
+          }
+          canvasCtx.lineTo(width, height / 2);
+          canvasCtx.stroke();
+          canvasCtx.shadowBlur = 0;
+        }
+      }
+
+      draw();
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    // Power / Go Live Toggle
+    els.powerBtn.addEventListener('click', () => {
+      if (state.isLive) stopLiveMic();
+      else startLiveMic();
+    });
+
+    // Mute Toggle
+    els.muteBtn.addEventListener('click', () => {
+      state.isMuted = !state.isMuted;
+      els.muteBtnLabel.textContent = state.isMuted ? 'Unmute' : 'Mute';
+      if (state.isMuted) {
+        els.muteBtn.classList.add('bg-rose-500/20', 'border-rose-500/50', 'text-rose-200');
+      } else {
+        els.muteBtn.classList.remove('bg-rose-500/20', 'border-rose-500/50', 'text-rose-200');
+      }
+      updateEffectiveGain();
+      updateStatusUI();
+    });
+
+    // Push-to-Talk Mode Toggle
+    els.pttModeBtn.addEventListener('click', () => {
+      state.isPttMode = !state.isPttMode;
+      state.isPttActive = false;
+      els.pttModeState.textContent = state.isPttMode ? 'ON' : 'OFF';
+      els.pttModeState.className = state.isPttMode ? 'text-cyan-400' : 'text-slate-400';
+
+      if (state.isPttMode) {
+        els.pttHoldContainer.classList.remove('hidden');
+        els.pttModeBtn.classList.add('border-cyan-500/50', 'bg-cyan-500/10');
+      } else {
+        els.pttHoldContainer.classList.add('hidden');
+        els.pttModeBtn.classList.remove('border-cyan-500/50', 'bg-cyan-500/10');
+      }
+      updateEffectiveGain();
+      updateStatusUI();
+    });
+
+    // Push-to-Talk Hold Logic (Mouse, Touch & Spacebar)
+    function setPttActive(active) {
+      if (!state.isLive || !state.isPttMode) return;
+      if (state.isPttActive === active) return;
+      state.isPttActive = active;
+
+      if (active) {
+        els.pttHoldBtn.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-100', 'scale-[0.99]');
+        els.pttHoldDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+        els.pttHoldLabel.textContent = 'Talking... Release to Mute';
+      } else {
+        els.pttHoldBtn.classList.remove('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-100', 'scale-[0.99]');
+        els.pttHoldDot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
+        els.pttHoldLabel.textContent = 'Hold to Talk (or Spacebar)';
+      }
+      updateEffectiveGain();
+      updateStatusUI();
+    }
+
+    els.pttHoldBtn.addEventListener('mousedown', () => setPttActive(true));
+    els.pttHoldBtn.addEventListener('mouseup', () => setPttActive(false));
+    els.pttHoldBtn.addEventListener('mouseleave', () => setPttActive(false));
+    els.pttHoldBtn.addEventListener('touchstart', (e) => { e.preventDefault(); setPttActive(true); }, { passive: false });
+    els.pttHoldBtn.addEventListener('touchend', (e) => { e.preventDefault(); setPttActive(false); });
+    els.pttHoldBtn.addEventListener('touchcancel', () => setPttActive(false));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && state.isPttMode && state.isLive && !e.repeat) {
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        e.preventDefault();
+        setPttActive(true);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' && state.isPttMode) {
+        setPttActive(false);
+      }
+    });
+
+    // Gain Slider
+    els.gainSlider.addEventListener('input', (e) => {
+      state.gainPercent = Number(e.target.value);
+      els.gainReadout.textContent = `${state.gainPercent}%`;
+      updateEffectiveGain();
+    });
+
+    // Audio Processing Toggles
+    [els.echoToggle, els.noiseToggle, els.agcToggle].forEach((toggle) => {
+      toggle.addEventListener('change', restartIfLive);
+    });
+
+    // Device Selection & Refresh
+    els.micSelect.addEventListener('change', restartIfLive);
+    els.speakerSelect.addEventListener('change', applyOutputDevice);
+    els.refreshDevicesBtn.addEventListener('click', populateDevices);
+
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      navigator.mediaDevices.addEventListener('devicechange', populateDevices);
+    }
+
+    // EQ Sliders & Presets
+    function syncEqUI() {
+      els.bassSlider.value = state.eq.bass;
+      els.midSlider.value = state.eq.mid;
+      els.trebleSlider.value = state.eq.treble;
+      els.bassVal.textContent = `${state.eq.bass > 0 ? '+' : ''}${state.eq.bass} dB`;
+      els.midVal.textContent = `${state.eq.mid > 0 ? '+' : ''}${state.eq.mid} dB`;
+      els.trebleVal.textContent = `${state.eq.treble > 0 ? '+' : ''}${state.eq.treble} dB`;
+      applyEQ();
+    }
+
+    els.bassSlider.addEventListener('input', (e) => { state.eq.bass = Number(e.target.value); syncEqUI(); });
+    els.midSlider.addEventListener('input', (e) => { state.eq.mid = Number(e.target.value); syncEqUI(); });
+    els.trebleSlider.addEventListener('input', (e) => { state.eq.treble = Number(e.target.value); syncEqUI(); });
+
+    const presets = {
+      natural: { bass: 0, mid: 0, treble: 0 },
+      voice: { bass: -2, mid: 5, treble: 3 },
+      megaphone: { bass: -10, mid: 10, treble: 4 },
+    };
+
+    els.eqPresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        state.eq = { ...presets[key] };
+        syncEqUI();
+
+        els.eqPresetBtns.forEach((b) => {
+          b.className = 'eq-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700 hover:text-white transition-colors';
+        });
+        btn.className = 'eq-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition-colors';
+      });
+    });
+
+    // Visualizer Mode Switch
+    els.vizBarsBtn.addEventListener('click', () => {
+      state.vizMode = 'bars';
+      els.vizBarsBtn.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-emerald-300 font-medium transition-colors';
+      els.vizWaveBtn.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-colors';
+    });
+
+    els.vizWaveBtn.addEventListener('click', () => {
+      state.vizMode = 'wave';
+      els.vizWaveBtn.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-emerald-300 font-medium transition-colors';
+      els.vizBarsBtn.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-colors';
+    });
+
+    // =========================================================================
+    // 8. INITIALIZATION
+    // =========================================================================
+    // 7.5. SCREEN WAKE LOCK & PWA INSTALLATION (ANDROID & iOS)
+    // =========================================================================
+    async function requestWakeLock() {
+      if (!els.wakeLockToggle.checked || !state.isLive) return;
+      if (!('wakeLock' in navigator)) return;
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        els.wakeLockStatus.classList.remove('hidden');
+        wakeLockSentinel.addEventListener('release', () => {
+          els.wakeLockStatus.classList.add('hidden');
+        });
+      } catch (err) {
+        console.warn('Wake Lock request failed:', err);
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        try {
+          await wakeLockSentinel.release();
+        } catch (err) {}
+        wakeLockSentinel = null;
+      }
+      els.wakeLockStatus.classList.add('hidden');
+    }
+
+    els.wakeLockToggle.addEventListener('change', () => {
+      if (els.wakeLockToggle.checked && state.isLive) requestWakeLock();
+      else releaseWakeLock();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.isLive && els.wakeLockToggle.checked) {
+        requestWakeLock();
+      }
+    });
+
+    /**
+     * Generates a crisp PNG microphone app icon on an offscreen canvas.
+     */
+    function generateAppIconDataUrl(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+
+      // Rounded dark studio background
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#020617');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, size * 0.22);
+      ctx.fill();
+
+      // Subtle glowing ring
+      const accentGrad = ctx.createLinearGradient(0, 0, size, size);
+      accentGrad.addColorStop(0, '#10b981');
+      accentGrad.addColorStop(1, '#06b6d4');
+
+      ctx.strokeStyle = accentGrad;
+      ctx.lineWidth = size * 0.045;
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Microphone capsule
+      ctx.fillStyle = accentGrad;
+      const capW = size * 0.2;
+      const capH = size * 0.34;
+      ctx.beginPath();
+      ctx.roundRect((size - capW) / 2, size * 0.23, capW, capH, capW / 2);
+      ctx.fill();
+
+      // Microphone cradle arc & stand
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = size * 0.045;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(size / 2, size * 0.48, size * 0.17, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(size / 2, size * 0.65);
+      ctx.lineTo(size / 2, size * 0.76);
+      ctx.moveTo(size * 0.38, size * 0.76);
+      ctx.lineTo(size * 0.62, size * 0.76);
+      ctx.stroke();
+
+      return c.toDataURL('image/png');
+    }
+
+    function initDynamicPwaAssets() {
+      try {
+        const icon192 = generateAppIconDataUrl(192);
+        const icon512 = generateAppIconDataUrl(512);
+
+        const appleIconLink = document.getElementById('dynamicAppleIcon');
+        const faviconLink = document.getElementById('dynamicFavicon');
+        const manifestLink = document.getElementById('dynamicManifest');
+
+        if (appleIconLink) appleIconLink.href = icon192;
+        if (faviconLink) faviconLink.href = icon192;
+
+        const manifestObj = {
+          name: 'LiveMic Studio',
+          short_name: 'LiveMic',
+          description: 'Real-Time Bluetooth Microphone & Speaker Router',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#020617',
+          theme_color: '#020617',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          ],
+        };
+
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (err) {
+        console.warn('Dynamic PWA asset generation skipped:', err);
+      }
+    }
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function updateInstallUI() {
+      if (isStandaloneMode()) {
+        els.installAppBtn.classList.add('hidden');
+        els.appModeBadge.classList.remove('hidden');
+        els.appModeBadge.classList.add('flex');
+      } else {
+        els.installAppBtn.classList.remove('hidden');
+        els.appModeBadge.classList.add('hidden');
+        els.appModeBadge.classList.remove('flex');
+      }
+    }
+
+    function selectInstallTab(platform) {
+      if (platform === 'ios') {
+        els.tabIosBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white shadow';
+        els.tabAndroidBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
+        els.panelIos.classList.remove('hidden');
+        els.panelAndroid.classList.add('hidden');
+      } else {
+        els.tabAndroidBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white shadow';
+        els.tabIosBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
+        els.panelAndroid.classList.remove('hidden');
+        els.panelIos.classList.add('hidden');
+      }
+    }
+
+    function openInstallModal() {
+      const ua = navigator.userAgent || '';
+      const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      selectInstallTab(isIos ? 'ios' : 'android');
+      els.installModal.classList.remove('hidden');
+    }
+
+    function closeInstallModal() {
+      els.installModal.classList.add('hidden');
+    }
+
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return false;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      els.modalNativeInstallBtn.classList.add('hidden');
+      if (outcome === 'accepted') {
+        closeInstallModal();
+      }
+      return true;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      els.modalNativeInstallBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      closeInstallModal();
+      updateInstallUI();
+      showAlert('LiveMic Studio has been installed! You can now launch it from your Home Screen.', 'success');
+    });
+
+    els.installAppBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        await triggerNativeInstall();
+      } else {
+        openInstallModal();
+      }
+    });
+
+    els.modalNativeInstallBtn.addEventListener('click', triggerNativeInstall);
+    els.closeInstallModalBtn.addEventListener('click', closeInstallModal);
+    els.installModal.addEventListener('click', (e) => {
+      if (e.target === els.installModal) closeInstallModal();
+    });
+    els.tabIosBtn.addEventListener('click', () => selectInstallTab('ios'));
+    els.tabAndroidBtn.addEventListener('click', () => selectInstallTab('android'));
+
+    // Copy buttons for Self-Hosting snippets (using execCommand for iFrame compatibility)
+    document.querySelectorAll('.copy-snippet-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.copyTarget);
+        if (!target) return;
+        const textarea = document.createElement('textarea');
+        textarea.value = target.textContent;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('text-emerald-300');
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove('text-emerald-300');
+          }, 1500);
+        } catch (err) {
+          console.warn('Copy failed:', err);
+        }
+        document.body.removeChild(textarea);
+      });
+    });
+
+    // =========================================================================
+    // 8. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      initDynamicPwaAssets();
+      updateInstallUI();
+      resizeCanvas();
+      checkSinkIdSupport();
+      populateDevices();
+      updateStatusUI();
+    });
+  </script>
+</body>
+</html>
