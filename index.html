@@ -629,12 +629,85 @@
           </div>
         </div>
 
+        <!-- Local MP3 Player Card -->
+        <div class="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-slate-800/90 p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <h2 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+              </svg>
+              Local MP3 Player
+            </h2>
+            <input id="mp3FileInput" type="file" accept=".mp3,audio/mpeg,audio/*" class="hidden" />
+            <button id="mp3LoadBtn" type="button"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-200 transition-all active:scale-95">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 12V4m0 0L8 8m4-4l4 4" />
+              </svg>
+              <span>Load MP3</span>
+            </button>
+          </div>
+
+          <!-- Loaded Track Name -->
+          <div class="mb-3.5 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2">
+            <span id="mp3FileName" class="text-xs text-slate-400 truncate">No MP3 file loaded</span>
+            <label class="flex items-center gap-1.5 shrink-0 cursor-pointer">
+              <span class="text-[11px] text-slate-400">Loop</span>
+              <input id="mp3LoopToggle" type="checkbox" class="sr-only peer" />
+              <div class="w-8 h-4 bg-slate-800 rounded-full peer peer-checked:bg-cyan-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
+            </label>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+            <button id="mp3PlayPauseBtn" type="button" disabled
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-bold text-emerald-200 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95">
+              <svg id="mp3PlayIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg id="mp3PauseIcon" class="hidden w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+              </svg>
+              <span id="mp3PlayPauseLabel">Play</span>
+            </button>
+
+            <button id="mp3StopBtn" type="button" disabled
+              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <rect x="6" y="6" width="12" height="12" rx="1.5" />
+              </svg>
+              <span>Stop</span>
+            </button>
+          </div>
+
+          <!-- Seek Bar -->
+          <div class="mb-3.5">
+            <input id="mp3SeekSlider" type="range" min="0" max="100" value="0" step="0.1" disabled
+              class="studio-slider cyan-slider w-full disabled:opacity-40" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+              <span id="mp3CurrentTime">0:00</span>
+              <span id="mp3Duration">0:00</span>
+            </div>
+          </div>
+
+          <!-- MP3 Volume Slider -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <label for="mp3VolumeSlider" class="text-slate-400">MP3 Volume</label>
+              <span id="mp3VolumeReadout" class="font-mono text-emerald-400">100%</span>
+            </div>
+            <input id="mp3VolumeSlider" type="range" min="0" max="100" value="100" step="1" class="studio-slider w-full" />
+          </div>
+        </div>
+
       </section>
     </div>
   </div>
 
   <!-- Hidden Audio Output Element for setSinkId() Routing -->
   <audio id="outputAudio" autoplay playsinline></audio>
+  <!-- Hidden Audio Element for Local MP3 Playback -->
+  <audio id="mp3Audio" playsinline></audio>
 
   <!-- Interactive Install App Guide Modal (iOS & Android) -->
   <div id="installModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
@@ -929,6 +1002,23 @@ self.addEventListener('fetch', (e) =&gt; {
 
       // Output Audio Element
       outputAudio: document.getElementById('outputAudio'),
+
+      // Local MP3 Player Elements
+      mp3Audio: document.getElementById('mp3Audio'),
+      mp3FileInput: document.getElementById('mp3FileInput'),
+      mp3LoadBtn: document.getElementById('mp3LoadBtn'),
+      mp3FileName: document.getElementById('mp3FileName'),
+      mp3PlayPauseBtn: document.getElementById('mp3PlayPauseBtn'),
+      mp3PlayIcon: document.getElementById('mp3PlayIcon'),
+      mp3PauseIcon: document.getElementById('mp3PauseIcon'),
+      mp3PlayPauseLabel: document.getElementById('mp3PlayPauseLabel'),
+      mp3StopBtn: document.getElementById('mp3StopBtn'),
+      mp3LoopToggle: document.getElementById('mp3LoopToggle'),
+      mp3SeekSlider: document.getElementById('mp3SeekSlider'),
+      mp3CurrentTime: document.getElementById('mp3CurrentTime'),
+      mp3Duration: document.getElementById('mp3Duration'),
+      mp3VolumeSlider: document.getElementById('mp3VolumeSlider'),
+      mp3VolumeReadout: document.getElementById('mp3VolumeReadout'),
     };
 
     const canvasCtx = els.visualizerCanvas.getContext('2d');
@@ -1232,6 +1322,9 @@ self.addEventListener('fetch', (e) =&gt; {
           await audioCtx.setSinkId(sinkId);
         } else if (state.sinkIdSupported) {
           await els.outputAudio.setSinkId(sinkId);
+        }
+        if (els.mp3Audio && typeof els.mp3Audio.setSinkId === 'function') {
+          await els.mp3Audio.setSinkId(sinkId).catch(() => {});
         }
       } catch (err) {
         console.warn('setSinkId failed:', err);
@@ -2203,6 +2296,121 @@ self.addEventListener('fetch', (e) =&gt; {
 
     els.closeAlertBtn.addEventListener('click', hideAlert);
     window.addEventListener('resize', resizeCanvas);
+
+    // =========================================================================
+    // 10B. LOCAL MP3 PLAYER LOGIC
+    // =========================================================================
+    let mp3ObjectUrl = null;
+    let isSeekingMp3 = false;
+
+    function formatTrackTime(seconds) {
+      if (!isFinite(seconds) || seconds < 0) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function updateMp3PlayButtonUI(isPlaying) {
+      els.mp3PlayIcon.classList.toggle('hidden', isPlaying);
+      els.mp3PauseIcon.classList.toggle('hidden', !isPlaying);
+      els.mp3PlayPauseLabel.textContent = isPlaying ? 'Pause' : 'Play';
+    }
+
+    els.mp3LoadBtn.addEventListener('click', () => {
+      els.mp3FileInput.click();
+    });
+
+    els.mp3FileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (mp3ObjectUrl) {
+        URL.revokeObjectURL(mp3ObjectUrl);
+      }
+      mp3ObjectUrl = URL.createObjectURL(file);
+      els.mp3Audio.src = mp3ObjectUrl;
+      els.mp3Audio.load();
+
+      els.mp3FileName.textContent = file.name;
+      els.mp3FileName.classList.remove('text-slate-400');
+      els.mp3FileName.classList.add('text-emerald-300', 'font-medium');
+      els.mp3PlayPauseBtn.disabled = false;
+      els.mp3StopBtn.disabled = false;
+      els.mp3SeekSlider.disabled = false;
+      els.mp3SeekSlider.value = 0;
+      els.mp3CurrentTime.textContent = '0:00';
+      updateMp3PlayButtonUI(false);
+    });
+
+    els.mp3PlayPauseBtn.addEventListener('click', async () => {
+      if (!els.mp3Audio.src) return;
+      if (els.mp3Audio.paused) {
+        try {
+          const sinkId = els.speakerSelect.value;
+          if (sinkId && typeof els.mp3Audio.setSinkId === 'function') {
+            await els.mp3Audio.setSinkId(sinkId).catch(() => {});
+          }
+          await els.mp3Audio.play();
+          updateMp3PlayButtonUI(true);
+        } catch (err) {
+          console.error('MP3 playback failed:', err);
+          showAlert('Could not play this audio file. Please try another MP3 file.', 'warning');
+        }
+      } else {
+        els.mp3Audio.pause();
+        updateMp3PlayButtonUI(false);
+      }
+    });
+
+    els.mp3StopBtn.addEventListener('click', () => {
+      els.mp3Audio.pause();
+      els.mp3Audio.currentTime = 0;
+      els.mp3SeekSlider.value = 0;
+      els.mp3CurrentTime.textContent = '0:00';
+      updateMp3PlayButtonUI(false);
+    });
+
+    els.mp3LoopToggle.addEventListener('change', () => {
+      els.mp3Audio.loop = els.mp3LoopToggle.checked;
+    });
+
+    els.mp3VolumeSlider.addEventListener('input', (e) => {
+      const vol = Number(e.target.value);
+      els.mp3Audio.volume = vol / 100;
+      els.mp3VolumeReadout.textContent = `${vol}%`;
+    });
+
+    els.mp3Audio.addEventListener('loadedmetadata', () => {
+      els.mp3Duration.textContent = formatTrackTime(els.mp3Audio.duration);
+    });
+
+    els.mp3Audio.addEventListener('timeupdate', () => {
+      if (isSeekingMp3 || !isFinite(els.mp3Audio.duration) || els.mp3Audio.duration <= 0) return;
+      const pct = (els.mp3Audio.currentTime / els.mp3Audio.duration) * 100;
+      els.mp3SeekSlider.value = pct;
+      els.mp3CurrentTime.textContent = formatTrackTime(els.mp3Audio.currentTime);
+    });
+
+    els.mp3Audio.addEventListener('ended', () => {
+      if (!els.mp3Audio.loop) {
+        updateMp3PlayButtonUI(false);
+      }
+    });
+
+    els.mp3SeekSlider.addEventListener('input', () => {
+      isSeekingMp3 = true;
+      if (isFinite(els.mp3Audio.duration) && els.mp3Audio.duration > 0) {
+        const targetTime = (Number(els.mp3SeekSlider.value) / 100) * els.mp3Audio.duration;
+        els.mp3CurrentTime.textContent = formatTrackTime(targetTime);
+      }
+    });
+
+    els.mp3SeekSlider.addEventListener('change', () => {
+      if (isFinite(els.mp3Audio.duration) && els.mp3Audio.duration > 0) {
+        els.mp3Audio.currentTime = (Number(els.mp3SeekSlider.value) / 100) * els.mp3Audio.duration;
+      }
+      isSeekingMp3 = false;
+    });
 
     // =========================================================================
     // 11. INITIALIZATION
