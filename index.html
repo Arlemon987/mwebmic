@@ -166,7 +166,7 @@
     <!-- Main Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-      <!-- LEFT / TOP COLUMN: Power Console, Visualizer & VU Meter -->
+      <!-- LEFT / TOP COLUMN: Power Console, Visualizer & Proximity Gate -->
       <section class="lg:col-span-7 flex flex-col gap-5">
 
         <!-- Main Live Control Card -->
@@ -191,7 +191,7 @@
             <div class="w-full grid grid-cols-2 gap-3 max-w-md">
               <!-- Mute Button -->
               <button id="muteBtn" type="button" disabled
-                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-98">
+                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95">
                 <svg id="muteIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
                 </svg>
@@ -200,7 +200,7 @@
 
               <!-- Push-to-Talk Mode Toggle -->
               <button id="pttModeBtn" type="button"
-                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all active:scale-98">
+                class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition-all active:scale-95">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
                 </svg>
@@ -498,36 +498,36 @@
             </div>
 
             <div id="browserProcessingGroup" class="space-y-2.5 transition-opacity">
-            <!-- Echo Cancellation -->
-            <label class="flex items-center justify-between cursor-pointer group">
-              <div>
-                <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Echo Cancellation</span>
-                <p class="text-[11px] text-slate-500">Prevents howling near Bluetooth speakers</p>
-              </div>
-              <input id="echoToggle" type="checkbox" checked class="sr-only peer" />
-              <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-            </label>
+              <!-- Echo Cancellation -->
+              <label class="flex items-center justify-between cursor-pointer group">
+                <div>
+                  <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Echo Cancellation</span>
+                  <p class="text-[11px] text-slate-500">Prevents howling near Bluetooth speakers</p>
+                </div>
+                <input id="echoToggle" type="checkbox" checked class="sr-only peer" />
+                <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
 
-            <!-- Noise Suppression -->
-            <label class="flex items-center justify-between cursor-pointer group">
-              <div>
-                <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Noise Suppression</span>
-                <p class="text-[11px] text-slate-500">Reduces background hiss & fan noise</p>
-              </div>
-              <input id="noiseToggle" type="checkbox" checked class="sr-only peer" />
-              <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-            </label>
+              <!-- Noise Suppression -->
+              <label class="flex items-center justify-between cursor-pointer group">
+                <div>
+                  <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Noise Suppression</span>
+                  <p class="text-[11px] text-slate-500">Reduces background hiss & fan noise</p>
+                </div>
+                <input id="noiseToggle" type="checkbox" checked class="sr-only peer" />
+                <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
 
-            <!-- Auto Gain Control -->
-            <label class="flex items-center justify-between cursor-pointer group">
-              <div>
-                <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Auto Gain Control</span>
-                <p class="text-[11px] text-slate-500">Automatically levels voice loudness</p>
-                <p id="agcGateNote" class="text-[10px] text-amber-300/90 mt-0.5">Auto-disabled while Proximity Gate is ON so background noise isn't boosted.</p>
-              </div>
-              <input id="agcToggle" type="checkbox" class="sr-only peer" />
-              <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
-            </label>
+              <!-- Auto Gain Control -->
+              <label class="flex items-center justify-between cursor-pointer group">
+                <div>
+                  <span class="text-xs font-medium text-slate-200 group-hover:text-white transition-colors">Auto Gain Control</span>
+                  <p class="text-[11px] text-slate-500">Automatically levels voice loudness</p>
+                  <p id="agcGateNote" class="text-[10px] text-amber-300/90 mt-0.5">Auto-disabled while Proximity Gate is ON so background noise isn't boosted.</p>
+                </div>
+                <input id="agcToggle" type="checkbox" class="sr-only peer" />
+                <div class="w-10 h-5 bg-slate-800 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
             </div>
 
             <!-- Screen Wake Lock Toggle -->
@@ -728,8 +728,12 @@ self.addEventListener('fetch', (e) =&gt; {
   <script>
     /**
      * LiveMic Studio — Web Audio API Live Microphone & Bluetooth Speaker Router
-     * Handles real-time mic capture, 3-band EQ, gain control, PTT gating,
-     * output device routing via setSinkId(), and Canvas visualization.
+     * Features:
+     * - Real-time mic capture & Bluetooth routing (Direct WebAudio + setSinkId)
+     * - Android Bluetooth Media Mode (prevents Android Call Mode / MODE_IN_COMMUNICATION)
+     * - Close-Mic Proximity Gate with hysteresis, hold time & 2s room noise calibration
+     * - Anti-Crowd Voice Isolation (130 Hz HPF + 6.5 kHz LPF + Limiter) & 3-Band EQ
+     * - Push-to-Talk (PTT), Canvas Visualizer, Pre-Gate VU Meter, Wake Lock & Mobile PWA
      */
 
     // =========================================================================
@@ -759,7 +763,91 @@ self.addEventListener('fetch', (e) =&gt; {
       voiceIsoEnabled: true,
       isCalibrating: false,
     };
-// ... existing code ... -->
+
+    // Web Audio API node references
+    let audioCtx = null;
+    let micStream = null;
+    let sourceNode = null;
+    let preGateAnalyser = null;
+    let highPassFilter = null;
+    let lowPassFilter = null;
+    let bassFilter = null;
+    let midFilter = null;
+    let trebleFilter = null;
+    let gateGainNode = null;
+    let gainNode = null;
+    let limiterNode = null;
+    let analyserNode = null;
+    let destNode = null;
+    let animationFrameId = null;
+
+    // PWA & Wake Lock references
+    let deferredInstallPrompt = null;
+    let wakeLockSentinel = null;
+
+    // =========================================================================
+    // 2. DOM ELEMENTS
+    // =========================================================================
+    const els = {
+      statusBadge: document.getElementById('statusBadge'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      alertBanner: document.getElementById('alertBanner'),
+      alertMessage: document.getElementById('alertMessage'),
+      closeAlertBtn: document.getElementById('closeAlertBtn'),
+
+      // PWA Install UI
+      installAppBtn: document.getElementById('installAppBtn'),
+      appModeBadge: document.getElementById('appModeBadge'),
+      installModal: document.getElementById('installModal'),
+      closeInstallModalBtn: document.getElementById('closeInstallModalBtn'),
+      tabIosBtn: document.getElementById('tabIosBtn'),
+      tabAndroidBtn: document.getElementById('tabAndroidBtn'),
+      panelIos: document.getElementById('panelIos'),
+      panelAndroid: document.getElementById('panelAndroid'),
+      modalNativeInstallBtn: document.getElementById('modalNativeInstallBtn'),
+      copySnippetBtns: document.querySelectorAll('.copy-snippet-btn'),
+
+      // Power, Mute & PTT
+      powerBtn: document.getElementById('powerBtn'),
+      powerIcon: document.getElementById('powerIcon'),
+      powerBtnLabel: document.getElementById('powerBtnLabel'),
+      powerPulseRing: document.getElementById('powerPulseRing'),
+      muteBtn: document.getElementById('muteBtn'),
+      muteBtnLabel: document.getElementById('muteBtnLabel'),
+      pttModeBtn: document.getElementById('pttModeBtn'),
+      pttModeState: document.getElementById('pttModeState'),
+      pttHoldContainer: document.getElementById('pttHoldContainer'),
+      pttHoldBtn: document.getElementById('pttHoldBtn'),
+      pttHoldDot: document.getElementById('pttHoldDot'),
+      pttHoldLabel: document.getElementById('pttHoldLabel'),
+
+      // Visualizer & VU Meter
+      vizBarsBtn: document.getElementById('vizBarsBtn'),
+      vizWaveBtn: document.getElementById('vizWaveBtn'),
+      visualizerCanvas: document.getElementById('visualizerCanvas'),
+      vizIdleOverlay: document.getElementById('vizIdleOverlay'),
+      vuBar: document.getElementById('vuBar'),
+      vuDbReadout: document.getElementById('vuDbReadout'),
+      vuThresholdReadout: document.getElementById('vuThresholdReadout'),
+      vuThresholdMarker: document.getElementById('vuThresholdMarker'),
+      clipIndicator: document.getElementById('clipIndicator'),
+
+      // Proximity Gate & Voice Isolation
+      gateToggle: document.getElementById('gateToggle'),
+      gateStatusBadge: document.getElementById('gateStatusBadge'),
+      gateStatusDot: document.getElementById('gateStatusDot'),
+      gateStatusText: document.getElementById('gateStatusText'),
+      gatePresetBtns: document.querySelectorAll('.gate-preset-btn'),
+      gateThresholdSlider: document.getElementById('gateThresholdSlider'),
+      gateThresholdVal: document.getElementById('gateThresholdVal'),
+      gateHoldSlider: document.getElementById('gateHoldSlider'),
+      gateHoldVal: document.getElementById('gateHoldVal'),
+      calibrateBtn: document.getElementById('calibrateBtn'),
+      calibrateBtnLabel: document.getElementById('calibrateBtnLabel'),
+      voiceIsoToggle: document.getElementById('voiceIsoToggle'),
+
+      // Audio Routing & Android BT Mode
       micSelect: document.getElementById('micSelect'),
       speakerSelect: document.getElementById('speakerSelect'),
       sinkSupportNote: document.getElementById('sinkSupportNote'),
@@ -771,6 +859,7 @@ self.addEventListener('fetch', (e) =&gt; {
       refreshDevicesBtn: document.getElementById('refreshDevicesBtn'),
       refreshIcon: document.getElementById('refreshIcon'),
 
+      // Gain, Feedback & Wake Lock
       gainSlider: document.getElementById('gainSlider'),
       gainReadout: document.getElementById('gainReadout'),
       echoToggle: document.getElementById('echoToggle'),
@@ -781,7 +870,139 @@ self.addEventListener('fetch', (e) =&gt; {
       browserProcessingGroup: document.getElementById('browserProcessingGroup'),
       wakeLockToggle: document.getElementById('wakeLockToggle'),
       wakeLockStatus: document.getElementById('wakeLockStatus'),
-// ... existing code ... -->
+
+      // EQ
+      bassSlider: document.getElementById('bassSlider'),
+      midSlider: document.getElementById('midSlider'),
+      trebleSlider: document.getElementById('trebleSlider'),
+      bassVal: document.getElementById('bassVal'),
+      midVal: document.getElementById('midVal'),
+      trebleVal: document.getElementById('trebleVal'),
+      eqPresetBtns: document.querySelectorAll('.eq-preset-btn'),
+
+      // Output Audio Element
+      outputAudio: document.getElementById('outputAudio'),
+    };
+
+    const canvasCtx = els.visualizerCanvas.getContext('2d');
+
+    // =========================================================================
+    // 3. NOTIFICATIONS & STATUS UI HELPERS
+    // =========================================================================
+    function showAlert(message, type = 'error') {
+      els.alertMessage.textContent = message;
+      els.alertBanner.className = 'mb-5 rounded-xl p-3.5 border text-sm flex items-start justify-between gap-3 transition-all ';
+      if (type === 'warning') {
+        els.alertBanner.className += 'bg-amber-500/10 border-amber-500/30 text-amber-200';
+      } else if (type === 'info') {
+        els.alertBanner.className += 'bg-cyan-500/10 border-cyan-500/30 text-cyan-200';
+      } else {
+        els.alertBanner.className += 'bg-rose-500/10 border-rose-500/30 text-rose-200';
+      }
+      els.alertBanner.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      els.alertBanner.classList.add('hidden');
+    }
+
+    function updateStatusUI() {
+      if (!state.isLive) {
+        els.statusBadge.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-medium text-slate-400';
+        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 transition-colors';
+        els.statusText.textContent = 'Standby';
+
+        els.powerBtn.className = 'relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-800/90 border-2 border-slate-700 hover:border-emerald-500/70 flex flex-col items-center justify-center gap-1.5 shadow-2xl transition-all duration-200 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-500/30 group';
+        els.powerIcon.className = 'w-10 h-10 text-slate-300 group-hover:text-emerald-400 transition-colors';
+        els.powerBtnLabel.textContent = 'Go Live';
+        els.powerBtnLabel.className = 'text-xs font-bold uppercase tracking-widest text-slate-300 group-hover:text-white';
+        els.powerPulseRing.classList.add('hidden');
+
+        els.muteBtn.disabled = true;
+        els.pttHoldBtn.disabled = true;
+        els.vizIdleOverlay.classList.remove('hidden');
+      } else {
+        const effectivelyMuted = state.isMuted || (state.isPttMode && !state.isPttActive);
+        if (effectivelyMuted) {
+          els.statusBadge.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-xs font-semibold text-amber-300';
+          els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+          els.statusText.textContent = state.isPttMode && !state.isPttActive ? 'PTT Standby' : 'Muted';
+        } else {
+          els.statusBadge.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-xs font-semibold text-emerald-300';
+          els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+          els.statusText.textContent = 'Live';
+        }
+
+        els.powerBtn.className = 'relative z-10 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-emerald-500 to-cyan-500 border-2 border-emerald-300/80 flex flex-col items-center justify-center gap-1.5 shadow-2xl shadow-emerald-500/30 transition-all duration-200 active:scale-95 focus:outline-none focus:ring-4 focus:ring-emerald-500/40';
+        els.powerIcon.className = 'w-10 h-10 text-slate-950 transition-colors';
+        els.powerBtnLabel.textContent = 'Stop Mic';
+        els.powerBtnLabel.className = 'text-xs font-extrabold uppercase tracking-widest text-slate-950';
+        els.powerPulseRing.classList.remove('hidden');
+
+        els.muteBtn.disabled = false;
+        els.pttHoldBtn.disabled = false;
+        els.vizIdleOverlay.classList.add('hidden');
+      }
+
+      // Mute button styling
+      if (state.isMuted) {
+        els.muteBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-rose-500/20 border border-rose-500/50 text-sm font-semibold text-rose-200 hover:bg-rose-500/30 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95';
+        els.muteBtnLabel.textContent = 'Unmute';
+      } else {
+        els.muteBtn.className = 'flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800/80 border border-slate-700/80 text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95';
+        els.muteBtnLabel.textContent = 'Mute';
+      }
+
+      // PTT button styling
+      els.pttModeState.textContent = state.isPttMode ? 'ON' : 'OFF';
+      els.pttModeState.className = state.isPttMode ? 'text-cyan-400' : 'text-slate-400';
+      els.pttHoldContainer.classList.toggle('hidden', !state.isPttMode);
+
+      if (state.isPttActive && state.isLive) {
+        els.pttHoldBtn.className = 'no-select w-full py-3.5 px-5 rounded-xl bg-emerald-500 border-2 border-emerald-300 text-slate-950 font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/30 transition-all select-none';
+        els.pttHoldDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-950 animate-ping';
+        els.pttHoldLabel.textContent = 'TRANSMITTING — RELEASE TO MUTE';
+      } else {
+        els.pttHoldBtn.className = 'no-select w-full py-3.5 px-5 rounded-xl bg-cyan-500/15 border-2 border-cyan-500/40 text-cyan-200 font-bold text-sm tracking-wide flex items-center justify-center gap-2 hover:bg-cyan-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all select-none';
+        els.pttHoldDot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
+        els.pttHoldLabel.textContent = 'Hold to Talk (or Spacebar)';
+      }
+    }
+
+    function updateThresholdMarkerUI() {
+      const pct = Math.max(0, Math.min(100, ((state.gateThresholdDb + 60) / 60) * 100));
+      els.vuThresholdMarker.style.left = `${pct.toFixed(1)}%`;
+      els.vuThresholdMarker.classList.toggle('hidden', !state.gateEnabled);
+      els.vuThresholdReadout.textContent = state.gateEnabled ? `${state.gateThresholdDb} dB` : 'OFF';
+      els.gateThresholdVal.textContent = `${state.gateThresholdDb} dB`;
+      els.gateThresholdSlider.value = state.gateThresholdDb;
+      els.gateHoldVal.textContent = `${state.gateHoldMs} ms`;
+      els.gateHoldSlider.value = state.gateHoldMs;
+      els.agcGateNote.classList.toggle('hidden', !state.gateEnabled || state.androidBtMediaMode);
+    }
+
+    function updateGateStatusUI() {
+      if (!state.gateEnabled) {
+        els.gateStatusBadge.className = 'mb-4 px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2 transition-all';
+        els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+        els.gateStatusText.className = 'text-xs font-bold tracking-wide text-slate-400';
+        els.gateStatusText.textContent = 'GATE BYPASSED — ALWAYS OPEN';
+        return;
+      }
+
+      if (state.isLive && state.gateIsOpen) {
+        els.gateStatusBadge.className = 'mb-4 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-between gap-2 transition-all';
+        els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        els.gateStatusText.className = 'text-xs font-bold tracking-wide text-emerald-300';
+        els.gateStatusText.textContent = 'VOICE DETECTED — OUTPUT OPEN';
+      } else {
+        els.gateStatusBadge.className = 'mb-4 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2 transition-all';
+        els.gateStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        els.gateStatusText.className = 'text-xs font-bold tracking-wide text-amber-300';
+        els.gateStatusText.textContent = 'STANDBY — MUTED (NOISE BLOCKED)';
+      }
+    }
+
     // =========================================================================
     // 4. DEVICE ENUMERATION & OUTPUT ROUTING (setSinkId & Android BT Fix)
     // =========================================================================
@@ -809,6 +1030,7 @@ self.addEventListener('fetch', (e) =&gt; {
         els.androidBtLockBadge.classList.add('hidden');
         els.browserProcessingGroup.classList.remove('opacity-50', 'pointer-events-none');
       }
+      updateThresholdMarkerUI();
     }
 
     function getAudioConstraints() {
@@ -1035,14 +1257,51 @@ self.addEventListener('fetch', (e) =&gt; {
     }
 
     // =========================================================================
-    // 5. WEB AUDIO API PIPELINE
-// ... existing code ... -->
+    // 5. WEB AUDIO API PIPELINE (PROXIMITY GATE, VOICE ISOLATION, EQ, LIMITER)
+    // =========================================================================
+    function applyVoiceIsolation() {
+      if (!audioCtx || !highPassFilter || !lowPassFilter || !limiterNode) return;
+      const now = audioCtx.currentTime;
+      if (state.voiceIsoEnabled) {
+        highPassFilter.frequency.setTargetAtTime(130, now, 0.02);
+        lowPassFilter.frequency.setTargetAtTime(6500, now, 0.02);
+        limiterNode.threshold.setTargetAtTime(-4, now, 0.02);
+        limiterNode.ratio.setTargetAtTime(14, now, 0.02);
+      } else {
+        highPassFilter.frequency.setTargetAtTime(20, now, 0.02);
+        lowPassFilter.frequency.setTargetAtTime(20000, now, 0.02);
+        limiterNode.threshold.setTargetAtTime(0, now, 0.02);
+        limiterNode.ratio.setTargetAtTime(1, now, 0.02);
+      }
+    }
+
+    function applyEQ() {
+      if (!audioCtx || !bassFilter || !midFilter || !trebleFilter) return;
+      const now = audioCtx.currentTime;
+      bassFilter.gain.setTargetAtTime(state.eq.bass, now, 0.02);
+      midFilter.gain.setTargetAtTime(state.eq.mid, now, 0.02);
+      trebleFilter.gain.setTargetAtTime(state.eq.treble, now, 0.02);
+    }
+
+    function updateEffectiveGain() {
+      if (!audioCtx || !gainNode) return;
+      const effectivelyMuted = state.isMuted || (state.isPttMode && !state.isPttActive);
+      const targetGain = effectivelyMuted ? 0 : state.gainPercent / 100;
+      gainNode.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.015);
+    }
+
+    async function startLive() {
+      hideAlert();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showAlert('Microphone access is not supported in this browser or requires a secure (HTTPS) connection.');
+        return;
+      }
+
       try {
         const audioConstraints = getAudioConstraints();
-
         micStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
 
-        // Re-populate devices now that permission is granted so full Bluetooth/Mic labels appear
+        // Re-populate devices now that permission is granted so full labels appear
         await populateDevices();
 
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -1050,11 +1309,56 @@ self.addEventListener('fetch', (e) =&gt; {
         if (audioCtx.state === 'suspended') {
           await audioCtx.resume();
         }
-// ... existing code ... -->
+
+        // Source -> Pre-Gate Analyser
+        sourceNode = audioCtx.createMediaStreamSource(micStream);
+        preGateAnalyser = audioCtx.createAnalyser();
+        preGateAnalyser.fftSize = 256;
+        preGateAnalyser.smoothingTimeConstant = 0.4;
+
+        // Anti-Crowd Voice Band-Pass Filters (130 Hz HPF + 6.5 kHz LPF)
+        highPassFilter = audioCtx.createBiquadFilter();
+        highPassFilter.type = 'highpass';
+        highPassFilter.Q.value = 0.7;
+
+        lowPassFilter = audioCtx.createBiquadFilter();
+        lowPassFilter.type = 'lowpass';
+        lowPassFilter.Q.value = 0.7;
+
+        // 3-Band Voice EQ
+        bassFilter = audioCtx.createBiquadFilter();
+        bassFilter.type = 'lowshelf';
+        bassFilter.frequency.value = 100;
+
+        midFilter = audioCtx.createBiquadFilter();
+        midFilter.type = 'peaking';
+        midFilter.frequency.value = 1200;
+        midFilter.Q.value = 1.0;
+
+        trebleFilter = audioCtx.createBiquadFilter();
+        trebleFilter.type = 'highshelf';
+        trebleFilter.frequency.value = 4500;
+
+        // Proximity Gate Gain Node
+        gateGainNode = audioCtx.createGain();
+        gateGainNode.gain.value = state.gateEnabled ? 0 : 1;
+
+        // Master Volume / Gain Node
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = state.gainPercent / 100;
+
+        // Anti-Feedback Limiter (DynamicsCompressorNode)
+        limiterNode = audioCtx.createDynamicsCompressor();
+        limiterNode.knee.value = 6;
+        limiterNode.attack.value = 0.003;
+        limiterNode.release.value = 0.12;
+
+        // Post-Gate Visualizer Analyser
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 256;
         analyserNode.smoothingTimeConstant = 0.78;
 
+        // Connect full DSP chain
         sourceNode.connect(preGateAnalyser);
         preGateAnalyser.connect(highPassFilter);
         highPassFilter.connect(lowPassFilter);
@@ -1096,14 +1400,606 @@ self.addEventListener('fetch', (e) =&gt; {
         startVisualizer();
         await requestWakeLock();
       } catch (err) {
-// ... existing code ... -->
+        console.error('Failed to start live mic:', err);
+        stopLive();
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          showAlert('Microphone permission was denied. Please allow microphone access in your browser settings and try again.');
+        } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+          showAlert('No microphone was found on this device. Please connect a microphone and tap Refresh.');
+        } else {
+          showAlert(`Could not start microphone: ${err.message || err.name}`);
+        }
+      }
+    }
+
+    function stopLive() {
+      state.isLive = false;
+      state.isPttActive = false;
+      state.gateIsOpen = false;
+
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+
+      if (els.outputAudio) {
+        els.outputAudio.pause();
+        els.outputAudio.srcObject = null;
+      }
+
+      if (micStream) {
+        micStream.getTracks().forEach((track) => track.stop());
+        micStream = null;
+      }
+
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+
+      sourceNode = null;
+      preGateAnalyser = null;
+      highPassFilter = null;
+      lowPassFilter = null;
+      bassFilter = null;
+      midFilter = null;
+      trebleFilter = null;
+      gateGainNode = null;
+      gainNode = null;
+      limiterNode = null;
+      analyserNode = null;
+      destNode = null;
+
+      els.vuBar.style.width = '0%';
+      els.vuDbReadout.textContent = '-∞ dB';
+      els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors';
+
       clearCanvas();
       releaseWakeLock();
       setMediaSessionActive(false);
       updateGateStatusUI();
       updateStatusUI();
     }
-// ... existing code ... -->
+
+    async function restartIfLive() {
+      if (!state.isLive) return;
+      stopLive();
+      await startLive();
+    }
+
+    // =========================================================================
+    // 6. AMBIENT ROOM NOISE CALIBRATION (2 SECONDS)
+    // =========================================================================
+    async function calibrateRoomNoise() {
+      if (state.isCalibrating) return;
+      state.isCalibrating = true;
+      els.calibrateBtn.disabled = true;
+      els.calibrateBtnLabel.textContent = 'Listening to Room Noise (Stay Silent)... 2.0s';
+
+      let tempStream = null;
+      let tempCtx = null;
+      let sampleAnalyser = preGateAnalyser;
+
+      try {
+        if (!state.isLive || !sampleAnalyser) {
+          tempStream = await navigator.mediaDevices.getUserMedia({ audio: getAudioConstraints(), video: false });
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          tempCtx = new AudioContextClass();
+          const tempSource = tempCtx.createMediaStreamSource(tempStream);
+          sampleAnalyser = tempCtx.createAnalyser();
+          sampleAnalyser.fftSize = 256;
+          tempSource.connect(sampleAnalyser);
+        }
+
+        const timeData = new Float32Array(sampleAnalyser.fftSize);
+        let peakDb = -60;
+        const durationMs = 2000;
+        const startTime = performance.now();
+
+        await new Promise((resolve) => {
+          const tick = () => {
+            const elapsed = performance.now() - startTime;
+            const remaining = Math.max(0, (durationMs - elapsed) / 1000);
+            els.calibrateBtnLabel.textContent = `Listening to Room Noise... ${remaining.toFixed(1)}s`;
+
+            sampleAnalyser.getFloatTimeDomainData(timeData);
+            let sumSquares = 0;
+            for (let i = 0; i < timeData.length; i++) {
+              sumSquares += timeData[i] * timeData[i];
+            }
+            const rms = Math.sqrt(sumSquares / timeData.length);
+            const db = rms > 0.00001 ? 20 * Math.log10(rms) : -60;
+            if (db > peakDb) peakDb = db;
+
+            if (elapsed < durationMs) {
+              requestAnimationFrame(tick);
+            } else {
+              resolve();
+            }
+          };
+          requestAnimationFrame(tick);
+        });
+
+        // Set threshold to ambientPeak + 8 dB, clamped to [-45, -12] dB
+        const recommendedThreshold = Math.round(Math.max(-45, Math.min(-12, peakDb + 8)));
+        state.gateThresholdDb = recommendedThreshold;
+        state.gateEnabled = true;
+        els.gateToggle.checked = true;
+        updateThresholdMarkerUI();
+        highlightGatePreset(null);
+        showAlert(`Room noise peaked at ${Math.round(peakDb)} dB. Proximity Gate set to ${recommendedThreshold} dB.`, 'info');
+      } catch (err) {
+        console.error('Calibration failed:', err);
+        showAlert('Could not calibrate room noise. Please allow microphone access and try again.', 'warning');
+      } finally {
+        if (tempStream) tempStream.getTracks().forEach((t) => t.stop());
+        if (tempCtx) tempCtx.close().catch(() => {});
+        state.isCalibrating = false;
+        els.calibrateBtn.disabled = false;
+        els.calibrateBtnLabel.textContent = 'Calibrate Room Noise (2s)';
+      }
+    }
+
+    // =========================================================================
+    // 7. CANVAS VISUALIZER, PRE-GATE VU METER & PROXIMITY GATE ENGINE
+    // =========================================================================
+    function resizeCanvas() {
+      const rect = els.visualizerCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      els.visualizerCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      els.visualizerCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!state.isLive) clearCanvas();
+    }
+
+    function clearCanvas() {
+      const rect = els.visualizerCanvas.parentElement.getBoundingClientRect();
+      canvasCtx.clearRect(0, 0, rect.width, rect.height);
+    }
+
+    function startVisualizer() {
+      if (!analyserNode || !preGateAnalyser) return;
+      const preTimeData = new Float32Array(preGateAnalyser.fftSize);
+      const freqData = new Uint8Array(analyserNode.frequencyBinCount);
+      const waveData = new Uint8Array(analyserNode.fftSize);
+
+      function draw() {
+        if (!state.isLive || !analyserNode || !preGateAnalyser) return;
+        animationFrameId = requestAnimationFrame(draw);
+
+        const nowMs = performance.now();
+
+        // 1. Measure Pre-Gate Input Level (RMS dB)
+        preGateAnalyser.getFloatTimeDomainData(preTimeData);
+        let sumSquares = 0;
+        let peakSample = 0;
+        for (let i = 0; i < preTimeData.length; i++) {
+          const absVal = Math.abs(preTimeData[i]);
+          if (absVal > peakSample) peakSample = absVal;
+          sumSquares += preTimeData[i] * preTimeData[i];
+        }
+        const rms = Math.sqrt(sumSquares / preTimeData.length);
+        const db = rms > 0.00001 ? Math.max(-60, 20 * Math.log10(rms)) : -60;
+
+        // Update Pre-Gate VU Meter UI
+        const vuPercent = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+        els.vuBar.style.width = `${vuPercent.toFixed(1)}%`;
+        els.vuDbReadout.textContent = db <= -59.5 ? '-∞ dB' : `${db.toFixed(1)} dB`;
+
+        if (peakSample >= 0.96) {
+          els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500 text-white border border-rose-400 shadow-sm shadow-rose-500/50 transition-colors';
+        } else {
+          els.clipIndicator.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-500 border border-slate-700 transition-colors';
+        }
+
+        // 2. Smooth Close-Mic Proximity Gate with 4 dB Hysteresis & Hold Time
+        if (gateGainNode && audioCtx) {
+          const audioNow = audioCtx.currentTime;
+          if (!state.gateEnabled) {
+            if (!state.gateIsOpen) {
+              state.gateIsOpen = true;
+              updateGateStatusUI();
+            }
+            gateGainNode.gain.setTargetAtTime(1, audioNow, 0.01);
+          } else {
+            const openThreshold = state.gateThresholdDb;
+            const closeThreshold = state.gateThresholdDb - 4; // 4 dB hysteresis prevents chatter
+
+            if (db >= openThreshold) {
+              state.gateLastOpenTime = nowMs;
+              if (!state.gateIsOpen) {
+                state.gateIsOpen = true;
+                updateGateStatusUI();
+              }
+              gateGainNode.gain.setTargetAtTime(1, audioNow, 0.01); // 10ms smooth attack
+            } else if (state.gateIsOpen) {
+              if (db >= closeThreshold) {
+                state.gateLastOpenTime = nowMs;
+              } else if (nowMs - state.gateLastOpenTime > state.gateHoldMs) {
+                state.gateIsOpen = false;
+                updateGateStatusUI();
+                gateGainNode.gain.setTargetAtTime(0, audioNow, 0.12); // 120ms smooth release
+              }
+            } else {
+              gateGainNode.gain.setTargetAtTime(0, audioNow, 0.05);
+            }
+          }
+        }
+
+        // 3. Draw Post-Gate Audio Visualizer on Canvas
+        const rect = els.visualizerCanvas.parentElement.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
+        canvasCtx.clearRect(0, 0, width, height);
+
+        if (state.vizMode === 'bars') {
+          analyserNode.getByteFrequencyData(freqData);
+          const barCount = Math.min(48, freqData.length);
+          const gap = 3;
+          const barWidth = Math.max(2, (width - gap * (barCount - 1)) / barCount);
+
+          for (let i = 0; i < barCount; i++) {
+            const value = freqData[i] / 255;
+            const barHeight = Math.max(3, value * (height - 14));
+            const x = i * (barWidth + gap);
+            const y = height - barHeight;
+
+            const grad = canvasCtx.createLinearGradient(0, y, 0, height);
+            grad.addColorStop(0, '#22d3ee');
+            grad.addColorStop(0.55, '#10b981');
+            grad.addColorStop(1, '#065f46');
+
+            canvasCtx.fillStyle = grad;
+            canvasCtx.beginPath();
+            if (canvasCtx.roundRect) {
+              canvasCtx.roundRect(x, y, barWidth, barHeight, [4, 4, 0, 0]);
+            } else {
+              canvasCtx.rect(x, y, barWidth, barHeight);
+            }
+            canvasCtx.fill();
+          }
+        } else {
+          analyserNode.getByteTimeDomainData(waveData);
+          canvasCtx.lineWidth = 2.4;
+          const grad = canvasCtx.createLinearGradient(0, 0, width, 0);
+          grad.addColorStop(0, '#10b981');
+          grad.addColorStop(0.5, '#06b6d4');
+          grad.addColorStop(1, '#34d399');
+          canvasCtx.strokeStyle = grad;
+
+          canvasCtx.beginPath();
+          const sliceWidth = width / waveData.length;
+          let x = 0;
+          for (let i = 0; i < waveData.length; i++) {
+            const v = waveData[i] / 128.0;
+            const y = (v * height) / 2;
+            if (i === 0) canvasCtx.moveTo(x, y);
+            else canvasCtx.lineTo(x, y);
+            x += sliceWidth;
+          }
+          canvasCtx.lineTo(width, height / 2);
+          canvasCtx.stroke();
+        }
+      }
+
+      draw();
+    }
+
+    // =========================================================================
+    // 8. SCREEN WAKE LOCK (KEEP SCREEN AWAKE WHILE LIVE)
+    // =========================================================================
+    async function requestWakeLock() {
+      if (!els.wakeLockToggle.checked || !state.isLive || !('wakeLock' in navigator)) return;
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        els.wakeLockStatus.classList.remove('hidden');
+        wakeLockSentinel.addEventListener('release', () => {
+          els.wakeLockStatus.classList.add('hidden');
+        });
+      } catch (err) {
+        console.warn('Wake Lock request skipped:', err);
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+      els.wakeLockStatus.classList.add('hidden');
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.isLive && els.wakeLockToggle.checked) {
+        requestWakeLock();
+      }
+    });
+
+    // =========================================================================
+    // 9. DYNAMIC PWA ICONS, MANIFEST & INSTALL MODAL
+    // =========================================================================
+    function createAppIconDataUrl(size) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+
+      // Rounded dark studio background
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#020617');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Emerald-to-Cyan glowing circle
+      const ringGrad = ctx.createLinearGradient(0, 0, size, size);
+      ringGrad.addColorStop(0, '#10b981');
+      ringGrad.addColorStop(1, '#06b6d4');
+      ctx.fillStyle = ringGrad;
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Microphone capsule icon
+      ctx.fillStyle = '#020617';
+      const w = size * 0.14;
+      const h = size * 0.24;
+      const x = (size - w) / 2;
+      const y = size * 0.30;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, w, h, w / 2);
+      else ctx.rect(x, y, w, h);
+      ctx.fill();
+
+      // Microphone stand arc
+      ctx.strokeStyle = '#020617';
+      ctx.lineWidth = size * 0.045;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(size / 2, size * 0.48, size * 0.15, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Stem & base
+      ctx.beginPath();
+      ctx.moveTo(size / 2, size * 0.63);
+      ctx.lineTo(size / 2, size * 0.72);
+      ctx.moveTo(size * 0.40, size * 0.72);
+      ctx.lineTo(size * 0.60, size * 0.72);
+      ctx.stroke();
+
+      return c.toDataURL('image/png');
+    }
+
+    function initDynamicPwaAssets() {
+      try {
+        const icon192 = createAppIconDataUrl(192);
+        const icon512 = createAppIconDataUrl(512);
+        document.getElementById('dynamicAppleIcon').href = icon192;
+        document.getElementById('dynamicFavicon').href = icon192;
+
+        const manifestObj = {
+          name: 'LiveMic Studio — Bluetooth Microphone',
+          short_name: 'LiveMic',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#020617',
+          theme_color: '#020617',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          ],
+        };
+
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        document.getElementById('dynamicManifest').href = URL.createObjectURL(blob);
+      } catch (err) {
+        console.warn('Dynamic PWA asset init skipped:', err);
+      }
+    }
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function updateInstallUI() {
+      if (isStandaloneMode()) {
+        els.installAppBtn.classList.add('hidden');
+        els.appModeBadge.classList.remove('hidden');
+        els.appModeBadge.classList.add('flex');
+      } else {
+        els.installAppBtn.classList.remove('hidden');
+        els.appModeBadge.classList.add('hidden');
+      }
+    }
+
+    function setInstallModalTab(platform) {
+      if (platform === 'android') {
+        els.tabAndroidBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white shadow';
+        els.tabIosBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
+        els.panelAndroid.classList.remove('hidden');
+        els.panelIos.classList.add('hidden');
+      } else {
+        els.tabIosBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all bg-slate-800 text-white shadow';
+        els.tabAndroidBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-slate-200';
+        els.panelIos.classList.remove('hidden');
+        els.panelAndroid.classList.add('hidden');
+      }
+    }
+
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return false;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        els.modalNativeInstallBtn.classList.add('hidden');
+        els.installModal.classList.add('hidden');
+      }
+      return true;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      els.modalNativeInstallBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallUI();
+      els.installModal.classList.add('hidden');
+    });
+
+    // =========================================================================
+    // 10. PRESETS & EVENT LISTENERS
+    // =========================================================================
+    const GATE_PRESETS = {
+      quiet: -38,
+      close: -28,
+      crowd: -18,
+    };
+
+    function highlightGatePreset(activeName) {
+      els.gatePresetBtns.forEach((btn) => {
+        const isActive = btn.dataset.gatePreset === activeName;
+        btn.className = isActive
+          ? 'gate-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all text-center'
+          : 'gate-preset-btn py-2 px-2 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-400 border border-slate-700/80 hover:text-white transition-all text-center';
+      });
+    }
+
+    const EQ_PRESETS = {
+      natural: { bass: 0, mid: 0, treble: 0 },
+      voice: { bass: -3, mid: 4, treble: 3 },
+      megaphone: { bass: -10, mid: 9, treble: 5 },
+    };
+
+    function highlightEqPreset(activeName) {
+      els.eqPresetBtns.forEach((btn) => {
+        const isActive = btn.dataset.preset === activeName;
+        btn.className = isActive
+          ? 'eq-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition-colors'
+          : 'eq-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700 hover:text-white transition-colors';
+      });
+    }
+
+    function syncEqUI() {
+      els.bassSlider.value = state.eq.bass;
+      els.midSlider.value = state.eq.mid;
+      els.trebleSlider.value = state.eq.treble;
+      els.bassVal.textContent = `${state.eq.bass > 0 ? '+' : ''}${state.eq.bass} dB`;
+      els.midVal.textContent = `${state.eq.mid > 0 ? '+' : ''}${state.eq.mid} dB`;
+      els.trebleVal.textContent = `${state.eq.treble > 0 ? '+' : ''}${state.eq.treble} dB`;
+      applyEQ();
+    }
+
+    // Power, Mute & PTT
+    els.powerBtn.addEventListener('click', () => {
+      if (state.isLive) stopLive();
+      else startLive();
+    });
+
+    els.muteBtn.addEventListener('click', () => {
+      if (!state.isLive) return;
+      state.isMuted = !state.isMuted;
+      updateEffectiveGain();
+      updateStatusUI();
+    });
+
+    els.pttModeBtn.addEventListener('click', () => {
+      state.isPttMode = !state.isPttMode;
+      state.isPttActive = false;
+      updateEffectiveGain();
+      updateStatusUI();
+    });
+
+    function setPttActive(active) {
+      if (!state.isLive || !state.isPttMode) return;
+      if (state.isPttActive === active) return;
+      state.isPttActive = active;
+      updateEffectiveGain();
+      updateStatusUI();
+    }
+
+    els.pttHoldBtn.addEventListener('mousedown', () => setPttActive(true));
+    window.addEventListener('mouseup', () => setPttActive(false));
+    els.pttHoldBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      setPttActive(true);
+    }, { passive: false });
+    els.pttHoldBtn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      setPttActive(false);
+    }, { passive: false });
+    els.pttHoldBtn.addEventListener('touchcancel', () => setPttActive(false));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && state.isPttMode && state.isLive && !e.repeat) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          setPttActive(true);
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' && state.isPttMode) {
+        setPttActive(false);
+      }
+    });
+
+    // Visualizer Mode Switch
+    els.vizBarsBtn.addEventListener('click', () => {
+      state.vizMode = 'bars';
+      els.vizBarsBtn.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-emerald-300 font-medium transition-colors';
+      els.vizWaveBtn.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-colors';
+    });
+
+    els.vizWaveBtn.addEventListener('click', () => {
+      state.vizMode = 'wave';
+      els.vizWaveBtn.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-cyan-300 font-medium transition-colors';
+      els.vizBarsBtn.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-colors';
+    });
+
+    // Proximity Gate Controls
+    els.gateToggle.addEventListener('change', async () => {
+      state.gateEnabled = els.gateToggle.checked;
+      if (state.gateEnabled && !state.androidBtMediaMode && els.agcToggle.checked) {
+        els.agcToggle.checked = false;
+        await restartIfLive();
+      }
+      updateThresholdMarkerUI();
+      updateGateStatusUI();
+    });
+
+    els.gatePresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.gatePreset;
+        state.gateThresholdDb = GATE_PRESETS[preset];
+        highlightGatePreset(preset);
+        updateThresholdMarkerUI();
+      });
+    });
+
+    els.gateThresholdSlider.addEventListener('input', (e) => {
+      state.gateThresholdDb = Number(e.target.value);
+      highlightGatePreset(null);
+      updateThresholdMarkerUI();
+    });
+
+    els.gateHoldSlider.addEventListener('input', (e) => {
+      state.gateHoldMs = Number(e.target.value);
+      updateThresholdMarkerUI();
+    });
+
+    els.calibrateBtn.addEventListener('click', calibrateRoomNoise);
+
+    els.voiceIsoToggle.addEventListener('change', () => {
+      state.voiceIsoEnabled = els.voiceIsoToggle.checked;
+      applyVoiceIsolation();
+    });
+
     // Device Selection, Android BT Mode, Output Engine & Test Speaker
     els.androidBtModeToggle.addEventListener('change', async () => {
       state.androidBtMediaMode = els.androidBtModeToggle.checked;
@@ -1118,11 +2014,107 @@ self.addEventListener('fetch', (e) =&gt; {
     });
 
     els.testSpeakerBtn.addEventListener('click', playTestChime);
-
     els.micSelect.addEventListener('change', restartIfLive);
     els.speakerSelect.addEventListener('change', applyOutputDevice);
     els.refreshDevicesBtn.addEventListener('click', populateDevices);
-// ... existing code ... -->
+
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      navigator.mediaDevices.addEventListener('devicechange', populateDevices);
+    }
+
+    // Gain & Browser Processing Toggles
+    els.gainSlider.addEventListener('input', (e) => {
+      state.gainPercent = Number(e.target.value);
+      els.gainReadout.textContent = `${state.gainPercent}%`;
+      updateEffectiveGain();
+    });
+
+    els.echoToggle.addEventListener('change', restartIfLive);
+    els.noiseToggle.addEventListener('change', restartIfLive);
+    els.agcToggle.addEventListener('change', restartIfLive);
+
+    els.wakeLockToggle.addEventListener('change', () => {
+      if (els.wakeLockToggle.checked && state.isLive) requestWakeLock();
+      else releaseWakeLock();
+    });
+
+    // Voice EQ Sliders & Presets
+    els.bassSlider.addEventListener('input', (e) => {
+      state.eq.bass = Number(e.target.value);
+      highlightEqPreset(null);
+      syncEqUI();
+    });
+    els.midSlider.addEventListener('input', (e) => {
+      state.eq.mid = Number(e.target.value);
+      highlightEqPreset(null);
+      syncEqUI();
+    });
+    els.trebleSlider.addEventListener('input', (e) => {
+      state.eq.treble = Number(e.target.value);
+      highlightEqPreset(null);
+      syncEqUI();
+    });
+
+    els.eqPresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.preset;
+        state.eq = { ...EQ_PRESETS[preset] };
+        highlightEqPreset(preset);
+        syncEqUI();
+      });
+    });
+
+    // Install Modal & Copy Buttons
+    els.installAppBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        const handled = await triggerNativeInstall();
+        if (handled) return;
+      }
+      setInstallModalTab(state.isAndroid ? 'android' : 'ios');
+      els.installModal.classList.remove('hidden');
+    });
+
+    els.closeInstallModalBtn.addEventListener('click', () => {
+      els.installModal.classList.add('hidden');
+    });
+
+    els.installModal.addEventListener('click', (e) => {
+      if (e.target === els.installModal) els.installModal.classList.add('hidden');
+    });
+
+    els.tabIosBtn.addEventListener('click', () => setInstallModalTab('ios'));
+    els.tabAndroidBtn.addEventListener('click', () => setInstallModalTab('android'));
+    els.modalNativeInstallBtn.addEventListener('click', triggerNativeInstall);
+
+    els.copySnippetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetEl = document.getElementById(btn.dataset.copyTarget);
+        if (!targetEl) return;
+        const textarea = document.createElement('textarea');
+        textarea.value = targetEl.textContent;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1500);
+        } catch (err) {
+          console.warn('Copy failed:', err);
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      });
+    });
+
+    els.closeAlertBtn.addEventListener('click', hideAlert);
+    window.addEventListener('resize', resizeCanvas);
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
     window.addEventListener('load', () => {
       initDynamicPwaAssets();
       updateInstallUI();
